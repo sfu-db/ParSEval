@@ -1,12 +1,23 @@
-# Generating databases
+# Generate test databases with `instantiate_db()`
 
 ```python
 instantiate_db(sql, schema, dialect, connection=None, functions=()) -> GenerationResult
 ```
 
-`instantiate_db` builds a small suite of databases for one query, chosen to cover the
-query's branches: each condition true, false and unknown, a join matched and
-unmatched, a group of one row and of several, an aggregate over no rows, and so on.
+The function `instantiate_db()` builds a small suite of databases for one query,
+chosen to cover the query's branches: each condition true, false and unknown, a join
+matched and unmatched, a group of one row and of several, an aggregate over no rows,
+and so on. It is called in three ways:
+
+1. **`instantiate_db(sql, schema, dialect)`** generates the suite and reports what
+   became of each branch.
+2. **`instantiate_db(sql, schema, dialect, connection)`** also runs the query on each
+   database in the system at `connection`, and returns its rows (see
+   [On a database system](#on-a-database-system)).
+3. **`instantiate_db(sql, schema, dialect, functions=fs)`** gives your own SQL
+   functions their meanings (see [Your own dialects and functions](extending.md)).
+
+The following shows an example of the first:
 
 ```python
 from parseval import instantiate_db

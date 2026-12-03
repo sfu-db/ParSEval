@@ -1,12 +1,18 @@
-# Coverage on a database
+# Measure coverage with `coverage()`
 
 ```python
 coverage(sql, schema, dialect, connection, functions=()) -> CoverageResult
 ```
 
-`coverage` measures how thoroughly a database you already have tests a query. It
-lists the query's **branches**, every way its evaluation can go, and asks the
-database's own system which of them the data exercises. The database is only read.
+The function `coverage()` measures how thoroughly a database you already have tests a
+query. It lists the query's **branches**, every way its evaluation can go, and asks
+the database's own system which of them the data exercises. The database is only
+read. It is called in two ways:
+
+1. **`coverage(sql, schema, dialect, connection)`** measures the database at
+   `connection` (see [A first measurement](#a-first-measurement)).
+2. **`coverage(sql, schema, dialect, connection, functions=fs)`** gives your own SQL
+   functions their meanings (see [Your own dialects and functions](extending.md)).
 
 ## Why measure coverage
 
@@ -256,7 +262,7 @@ So the measures compare as follows.
 - **The dialect** is the system's, so the query and the probes mean what the system
   computes.
 - **`functions`** gives meanings to your own SQL functions, as in
-  [Schemas and functions](schema.md#your-own-functions).
+  [Your own dialects and functions](extending.md#functions-of-your-own).
 
 ## What coverage does not tell you
 

@@ -1,4 +1,4 @@
-# Schemas and functions
+# Schemas
 
 ## Schema input
 
@@ -36,35 +36,9 @@ ALTER TABLE orders ADD CONSTRAINT fk_orders_user
 Every generated database meets the schema: keys are unique, foreign keys reference
 existing rows, and `NOT NULL` and `CHECK` constraints hold.
 
-## Your own functions
+## Functions
 
-A query may call a function the dialect does not have. Give it a meaning in Python
-with `UserFunction`, and ParSEval generates data for it and compares queries by what
-it computes:
-
-```python
-from parseval import UserFunction, disprove
-
-double = UserFunction("double_it", ("INT",), "INT", lambda x: 2 * x)
-result = disprove(
-    "SELECT name FROM users WHERE double_it(age) > 50",
-    "SELECT name FROM users WHERE age > 20",
-    "CREATE TABLE users (id INT PRIMARY KEY, name TEXT, age INT)",
-    "postgres",
-    functions=(double,),
-)
-assert result.verdict == "NEQ"   # a user aged 21 tells them apart
-```
-
-`UserFunction(name, params, returns, evaluate, strict=True)`:
-
-- **`name`**: the function's name as SQL calls it.
-- **`params`, `returns`**: the SQL types of its parameters and result, in the dialect.
-- **`evaluate`**: a Python function of the argument values. A decimal arrives as a
-  `fractions.Fraction`, a date as a `datetime.date`.
-- **`strict`**: when true, the function is NULL wherever an argument is NULL, and
-  `evaluate` is not called there.
-
-A function declared by `CREATE FUNCTION` with no `UserFunction` has no meaning in
-ParSEval. Without a connection, a difference that depends on its value is `UNKNOWN`;
-with one, the database system gives its values.
+A function declared by `CREATE FUNCTION` has no meaning in ParSEval. Without a
+connection, a difference that depends on its value is `UNKNOWN`; with one, the
+database system gives its values. To give a function a meaning in Python, see
+[Your own dialects and functions](extending.md#functions-of-your-own).

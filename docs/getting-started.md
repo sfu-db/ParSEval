@@ -65,12 +65,12 @@ RunResult(verdict='UNKNOWN', error='no counterexample found', proof=None)
 ```
 
 `UNKNOWN` is not a proof that the queries are equivalent. See
-[Checking two queries](guide/disprove.md) for every verdict.
+[`disprove()`](guide/disprove.md) for every verdict.
 
 ## Next
 
 - Check counterexamples on a real database system:
   [Database systems and dialects](guide/systems.md).
-- Generate test databases for one query: [Generating databases](guide/databases.md).
+- Generate test databases for one query: [`instantiate_db()`](guide/databases.md).
 - Measure how much of a query an existing database exercises:
-  [Coverage on a database](guide/coverage.md).
+  [`coverage()`](guide/coverage.md).

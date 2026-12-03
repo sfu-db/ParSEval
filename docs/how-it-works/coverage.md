@@ -114,7 +114,7 @@ dialect's meanings.
   values at them, such as a string that matches a pattern or one that does not.
 - **Other functions** are evaluated by their meaning in the dialect where ParSEval
   has one, by your own definition for a function you declare (see
-  [Schemas and functions](../guide/schema.md)), and are otherwise uninterpreted.
+  [Your own dialects and functions](../guide/extending.md)), and are otherwise uninterpreted.
 - **What is not translated raises `UnsupportedError`**, and `disprove` reports
   `UNKNOWN` rather than guessing. Among them are recursive CTEs, `LATERAL`, volatile functions such
   as `RANDOM()`, `FETCH … WITH TIES`, and some window frames. See

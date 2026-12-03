@@ -49,12 +49,14 @@ extra_css:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
-  - Guide:
-      - Checking two queries: guide/disprove.md
-      - Generating databases: guide/databases.md
-      - Coverage on a database: guide/coverage.md
-      - Database systems and dialects: guide/systems.md
-      - Schemas and functions: guide/schema.md
+  - User guide:
+      - Overview: guide/index.md
+      - "disprove(): tell two queries apart": guide/disprove.md
+      - "instantiate_db(): generate test databases": guide/databases.md
+      - "coverage(): measure a database's coverage": guide/coverage.md
+      - "How-to: check on a database system": guide/systems.md
+      - "How-to: write the schema": guide/schema.md
+      - "How-to: add dialects and functions": guide/extending.md
       - Errors: guide/errors.md
   - How it works:
       - Overview: how-it-works.md

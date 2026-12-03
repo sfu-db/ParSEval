@@ -1,14 +1,38 @@
-# Checking two queries
+# Tell two queries apart with `disprove()`
 
 ```python
 disprove(q1, q2, schema, dialect, connection=None, functions=()) -> RunResult
 ```
 
-`disprove` looks for a database on which `q1` and `q2` return different rows. Both
-queries and the schema are read in `dialect` (`"sqlite"`, `"postgres"` or
-`"mysql"`). With a `connection`, a database system confirms each counterexample (see
-[Database systems](systems.md)); `functions` gives meanings to your own SQL functions
-(see [Schemas and functions](schema.md)).
+The function `disprove()` looks for a database on which `q1` and `q2` return
+different rows. Both queries and the schema are read in `dialect`. It is called in
+three ways:
+
+1. **`disprove(q1, q2, schema, dialect)`** searches for a counterexample and judges
+   it by ParSEval's own evaluation of the dialect.
+2. **`disprove(q1, q2, schema, dialect, connection)`** also runs both queries on the
+   database system at `connection`, which rejects a query it does not accept and
+   decides each counterexample (see [Database systems](systems.md)).
+3. **`disprove(q1, q2, schema, dialect, functions=fs)`** gives your own SQL functions
+   their meanings (see [Your own dialects and functions](extending.md)).
+
+The following shows an example of the first:
+
+```python
+from parseval import disprove
+
+result = disprove(
+    "SELECT name FROM users WHERE age > 25",
+    "SELECT name FROM users WHERE age >= 25",
+    "CREATE TABLE users (id INT PRIMARY KEY, name TEXT, age INT)",
+    "sqlite",
+)
+
+>>> result.verdict
+'NEQ'
+>>> result.proof.tables
+{'users': [(1, 'a', 25)]}
+```
 
 ## Verdicts
 

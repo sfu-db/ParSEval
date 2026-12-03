@@ -15,7 +15,7 @@ disprove(q1: str, q2: str, schema: str, dialect: str,
 ```
 
 A database on which `q1` and `q2` differ, if one is found. See
-[Checking two queries](guide/disprove.md).
+[`disprove()`](guide/disprove.md).
 
 ### `instantiate_db`
 
@@ -26,7 +26,7 @@ instantiate_db(sql: str, schema: str, dialect: str,
 ```
 
 A suite of databases covering the branches of `sql`. See
-[Generating databases](guide/databases.md).
+[`instantiate_db()`](guide/databases.md).
 
 ### `coverage`
 
@@ -36,7 +36,7 @@ coverage(sql: str, schema: str, dialect: str, connection: str,
 ```
 
 How many branches of `sql` the database at `connection` covers. See
-[Coverage on a database](guide/coverage.md).
+[`coverage()`](guide/coverage.md).
 
 ## Results
 
@@ -96,7 +96,7 @@ class UserFunction:
     strict: bool = True              # NULL at a NULL argument, without evaluating
 ```
 
-See [Schemas and functions](guide/schema.md#your-own-functions).
+See [Your own dialects and functions](guide/extending.md#functions-of-your-own).
 
 ## Errors
 

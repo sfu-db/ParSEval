@@ -15,6 +15,9 @@ them:
   as a number the way MySQL does.
 - **PostgreSQL** is the base: typed, strict, with SQL's standard semantics.
 
+Any other dialect sqlglot knows, and one you define, reads with PostgreSQL's meaning;
+see [Your own dialects and functions](extending.md).
+
 SQL that ParSEval does not translate gives the `UNKNOWN` verdict with the reason in
 `error`, or raises `UnsupportedError` from `instantiate_db` and `coverage`.
 
