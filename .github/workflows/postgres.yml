@@ -26,6 +26,6 @@ jobs:
       dataset: postgres
       connection: "postgresql://postgres:postgres@127.0.0.1:5432/postgres"
       server: postgres
-      shards: ${{ inputs.shards }}
-      limit: ${{ inputs.limit }}
-      seconds: ${{ inputs.seconds }}
+      shards: ${{ fromJSON(inputs.shards) }}
+      limit: ${{ fromJSON(inputs.limit) }}
+      seconds: ${{ fromJSON(inputs.seconds) }}

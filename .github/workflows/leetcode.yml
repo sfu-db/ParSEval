@@ -25,6 +25,6 @@ jobs:
       dataset: leetcode
       connection: "mysql://root:mysql@127.0.0.1:3306/db"
       server: mysql
-      shards: ${{ inputs.shards }}
-      limit: ${{ inputs.limit }}
-      seconds: ${{ inputs.seconds }}
+      shards: ${{ fromJSON(inputs.shards) }}
+      limit: ${{ fromJSON(inputs.limit) }}
+      seconds: ${{ fromJSON(inputs.seconds) }}

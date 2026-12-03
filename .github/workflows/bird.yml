@@ -24,6 +24,6 @@ jobs:
     with:
       dataset: bird
       connection: "sqlite://"
-      shards: ${{ inputs.shards }}
-      limit: ${{ inputs.limit }}
-      seconds: ${{ inputs.seconds }}
+      shards: ${{ fromJSON(inputs.shards) }}
+      limit: ${{ fromJSON(inputs.limit) }}
+      seconds: ${{ fromJSON(inputs.seconds) }}
