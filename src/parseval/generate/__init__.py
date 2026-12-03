@@ -1,4 +1,4 @@
-"""Generating databases for a query (docs/generate.md): its generation, an iterator
+"""Generating databases for a query (design/generate.md): its generation, an iterator
 of its databases as proposals are kept (`generation`), its suite (`generate`), the
 parameters it evaluates under and what a caller gives them (`Given`: a statement
 moment, `NOW` by default, and an oracle)."""

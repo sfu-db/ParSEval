@@ -1,4 +1,4 @@
-"""Ordering and LIMIT (docs/uexpr.md §4.6, §5.3), and which queries are ordered and the
+"""Ordering and LIMIT (design/uexpr.md §4.6, §5.3), and which queries are ordered and the
 bag an ordered one observes (§6)."""
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ class OrderBy(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class Limit(Term):
     """The window `[offset, offset + count)` of the ordered rows of `bag`. Over a plain
-    bag, every row ties (docs/uexpr.md §5.3)."""
+    bag, every row ties (design/uexpr.md §5.3)."""
 
     bag: Term
     count: Term
@@ -105,7 +105,7 @@ class Limit(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class TieBreak(Predicate):
     """TRUE iff `left` comes before `right` under the tie-breaker τ, a strict total
-    order on the rows of each tuple sort, universally quantified (docs/uexpr.md §5.3).
+    order on the rows of each tuple sort, universally quantified (design/uexpr.md §5.3).
     Identical rows are never before each other."""
 
     left: Term
@@ -126,14 +126,14 @@ class TieBreak(Predicate):
 
 def ordered(query: Term) -> bool:
     """Whether the query observes a list: its top is an `OrderBy`, or a `Limit` directly
-    over one (docs/uexpr.md §6)."""
+    over one (design/uexpr.md §6)."""
     return isinstance(query, OrderBy) or (
         isinstance(query, Limit) and isinstance(query.bag, OrderBy)
     )
 
 
 def unordered(query: Term) -> Term:
-    """The closed query `query` as the bag it observes (docs/uexpr.md §4.6, §6): an
+    """The closed query `query` as the bag it observes (design/uexpr.md §4.6, §6): an
     `OrderBy(B, keys, visible)` is `λt. Σ_w B(w)·[w[:visible] ≡ t]`, or `B` when it
     hides no column; any other query is its own bag."""
     if not isinstance(query, OrderBy):

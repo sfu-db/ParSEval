@@ -1,4 +1,4 @@
-"""The chase on concrete rows (docs/generate.md §5.1): a foreign key that references no
+"""The chase on concrete rows (design/generate.md §5.1): a foreign key that references no
 row gets a parent with that key and fresh values elsewhere; one that references a
 row, or is NULL, gets none; and a foreign-key cell a proposal leaves free reuses a
 fixed parent's key."""
@@ -52,7 +52,7 @@ def test_a_null_or_satisfied_foreign_key_gets_no_parent() -> None:
 def test_a_free_foreign_key_cell_adds_no_parent() -> None:
     """Covering `t`'s branches after `r`'s adds no row of `r`: a row of `t` whose
     foreign key no condition reads references a row of `r` already there, or none
-    (docs/generate.md §6.4, §8.2)."""
+    (design/generate.md §6.4, §8.2)."""
     database = _first_database(
         "SELECT a FROM r WHERE b > 1 UNION ALL SELECT k FROM t WHERE v = 'ab'"
     )

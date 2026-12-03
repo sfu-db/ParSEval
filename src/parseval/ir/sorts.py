@@ -1,4 +1,4 @@
-"""Sorts of the U-expression IR (docs/uexpr.md §2)."""
+"""Sorts of the U-expression IR (design/uexpr.md §2)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""`read_schema` (docs/uexpr.md §5.8, §9: `ddl.py`): tables, keys, foreign keys and
+"""`read_schema` (design/uexpr.md §5.8, §9: `ddl.py`): tables, keys, foreign keys and
 checks from DDL in each of its forms, names in the default schema,
 function signatures, and what is invalid or unsupported."""
 
@@ -236,7 +236,7 @@ def test_identity_default_and_null_constraints_are_ignored() -> None:
     ],
 )
 def test_a_collation_is_unsupported(ddl: str, dialect: str) -> None:
-    """It changes how strings compare and sort (docs/uexpr.md §5.8)."""
+    """It changes how strings compare and sort (design/uexpr.md §5.8)."""
     with pytest.raises(SchemaError):
         read_schema(ddl, dialect)
 
@@ -261,7 +261,7 @@ def test_unqualified_tables_belong_to_the_default_schema() -> None:
 
 
 def test_a_dialect_without_a_fixed_default_schema_leaves_tables_unqualified() -> None:
-    """MySQL's default schema is the current database (docs/uexpr.md §9)."""
+    """MySQL's default schema is the current database (design/uexpr.md §9)."""
     assert read_schema("CREATE TABLE t (a INT)", "mysql").tables[0].name == ("t",)
 
 
@@ -288,8 +288,8 @@ def test_a_check_on_a_decimal_column_compares_with_a_decimal() -> None:
 
 def test_a_mysql_check_divides_as_a_query_over_its_table_does() -> None:
     """A CHECK is typed over its table's columns as declared, as a query over the
-    table is (docs/uexpr.md §9), so MySQL's quotient of integers has its scale and
-    is held to nine places (docs/dialects.md §6.5)."""
+    table is (design/uexpr.md §9), so MySQL's quotient of integers has its scale and
+    is held to nine places (design/dialects.md §6.5)."""
     table = read_schema(
         "CREATE TABLE t (a INT, b INT, CHECK (a / b > 1))", "mysql"
     ).table(("t",))
@@ -365,7 +365,7 @@ KEYLESS = (
 
 def test_a_foreign_key_into_no_key_is_read_only_where_the_dialect_allows_it() -> None:
     """MySQL references any columns, an inclusion dependency; PostgreSQL only a key
-    (docs/dialects.md §2, §6.6)."""
+    (design/dialects.md §2, §6.6)."""
     schema = read_schema(KEYLESS, "mysql")
     assert schema.table(("q",)).foreign_keys == (ForeignKey(("id",), ("p",), ("id",)),)
     with pytest.raises(SchemaError, match="must reference a key"):

@@ -1,4 +1,4 @@
-"""`refute` and `check` (docs/refute.md §1–§5): a counterexample meets the schema
+"""`refute` and `check` (design/refute.md §1–§5): a counterexample meets the schema
 and makes the evaluator differ, its dump makes SQLite differ the same way, a
 difference that reads an uninterpreted function is a candidate, one that needs a
 failing operation is none, one no tie decides comes first, and an equivalent pair
@@ -45,7 +45,7 @@ DIFFERENT = [
         "SELECT a FROM r UNION ALL SELECT b FROM s",
         "SELECT a FROM r UNION SELECT b FROM s",
     ),
-    # One branch of docs/generate.md §3.3 and §3.4 each: a disjunct TRUE with the
+    # One branch of design/generate.md §3.3 and §3.4 each: a disjunct TRUE with the
     # others FALSE, a HAVING threshold, a row unmatched by a join, and more rows
     # than a LIMIT shows.
     ("SELECT c FROM r WHERE b = 1 OR c = 2", "SELECT c FROM r WHERE b = 1"),
@@ -108,7 +108,7 @@ SQLITE = read_schema(RS_DDL, "sqlite")
 @pytest.mark.parametrize(("q1", "q2"), DIFFERENT)
 def test_the_dump_makes_sqlite_differ_the_same_way(q1: str, q2: str) -> None:
     """A counterexample over the schema read as SQLite, dumped in SQLite's dialect,
-    gives SQLite the outcomes the evaluator gave (docs/generate.md §9)."""
+    gives SQLite the outcomes the evaluator gave (design/generate.md §9)."""
     found = refute(translate(q1, SQLITE), translate(q2, SQLITE), SQLITE, Z3Adapter)
     assert isinstance(found, Counterexample)
     connection = sqlite3.connect(":memory:")
@@ -161,7 +161,7 @@ def test_a_difference_that_reads_an_uninterpreted_function_is_unconfirmed() -> N
 
 def test_a_difference_only_a_failing_operation_shows_is_no_counterexample() -> None:
     """`a / b` and `a / NULLIF(b, 0)` differ only where `b = 0`, where the first
-    fails: outside equivalence (docs/uexpr.md §5.4)."""
+    fails: outside equivalence (design/uexpr.md §5.4)."""
     found = _refute("SELECT a / b FROM r", "SELECT a / NULLIF(b, 0) FROM r")
     assert not isinstance(found, Counterexample)
 
@@ -201,7 +201,7 @@ APART_ROWS: tuple[Rows, Rows] = ([(1,)], [(2,)])
 def test_a_difference_the_system_does_not_separate_is_passed_over() -> None:
     """A system that separates the queries on no database but the third it is asked
     about: `refute` searches on, and gives that one with the system's rows
-    (docs/refute.md §3)."""
+    (design/refute.md §3)."""
     q1, q2 = DIFFERENT[0]
     asked: list[Database] = []
 
@@ -226,7 +226,7 @@ def test_where_the_system_separates_no_difference_the_first_is_given(
 ) -> None:
     """A system that separates the queries on no database: when the generations
     end, the first difference passed over, with the system's judgment of it
-    (docs/refute.md §3)."""
+    (design/refute.md §3)."""
     q1, q2 = DIFFERENT[0]
     asked: list[Database] = []
 
@@ -241,7 +241,7 @@ def test_where_the_system_separates_no_difference_the_first_is_given(
 
 def test_a_system_s_rows_compare_as_outcomes_do() -> None:
     """As bags unless both queries are ordered; the evaluator's bag by its
-    multiplicities and a system's rows once per copy compare alike (docs/refute.md
+    multiplicities and a system's rows once per copy compare alike (design/refute.md
     §2)."""
     assert compared([(1,), (2,)], bag=True) == compared([(2,), (1,)], bag=True)
     assert compared([(1,), (2,)], bag=False) != compared([(2,), (1,)], bag=False)
@@ -262,7 +262,7 @@ def _sign(f: UninterpretedFunc, args: tuple[Value, ...]) -> Answer | None:
 
 def test_an_oracles_answer_is_read_in_place_of_the_default() -> None:
     """An answered point reads no default and is not recorded; a failing partial
-    operation is never asked, so its point still marks the failure (docs/generate.md
+    operation is never asked, so its point still marks the failure (design/generate.md
     §1)."""
     points: list[tuple[str, tuple[Value, ...]]] = []
     found = parameters(SCHEMA, points, Given(oracle=_sign)).functions
@@ -280,7 +280,7 @@ def test_an_oracle_confirms_a_difference_through_its_function(
     given: Given, confirmed: bool
 ) -> None:
     """`SIGN(a) + 2` against `a` differs wherever `a` is not 3: unconfirmed at the
-    default, confirmed where the oracle gives `SIGN` its values (docs/refute.md §1)."""
+    default, confirmed where the oracle gives `SIGN` its values (design/refute.md §1)."""
     found = refute(
         query("SELECT SIGN(a) + 2 FROM r"),
         query("SELECT a FROM r"),

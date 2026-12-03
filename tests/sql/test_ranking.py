@@ -1,4 +1,4 @@
-"""A pair's shared ranking (docs/uexpr.md §9): two queries that end in the same
+"""A pair's shared ranking (design/uexpr.md §9): two queries that end in the same
 `ORDER BY`, `LIMIT` and `OFFSET` are compared without them; any other pair as
 given."""
 

@@ -1,4 +1,4 @@
-"""The temporal terms (docs/uexpr.md §4.7): the units and parts each sort
+"""The temporal terms (design/uexpr.md §4.7): the units and parts each sort
 allows, and the sorts of their operands."""
 
 from datetime import UTC, date, datetime, time
@@ -25,7 +25,7 @@ t = Const(time(12, 30), TIME)
 ts = Const(datetime(2024, 1, 31, 12, 30), TIMESTAMP)
 tz = Const(datetime(2024, 1, 31, 12, 30, tzinfo=UTC), TIMESTAMPTZ)
 
-# One unit or part each sort allows and one it rejects (docs/uexpr.md §4.7).
+# One unit or part each sort allows and one it rejects (design/uexpr.md §4.7).
 ADD_UNITS = [
     (d, TimeUnit.DAY, TimeUnit.WEEK),
     (t, TimeUnit.MICROSECOND, TimeUnit.SECOND),

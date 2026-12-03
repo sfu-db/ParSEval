@@ -46,5 +46,5 @@ EXAMPLE_FACTS = Facts(EXAMPLE_SCHEMA)
 
 
 def query(sql: str) -> Term:
-    """The term of the PostgreSQL query `sql` over SCHEMA (docs/uexpr.md §9)."""
+    """The term of the PostgreSQL query `sql` over SCHEMA (design/uexpr.md §9)."""
     return translate(sql, SCHEMA)

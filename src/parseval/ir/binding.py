@@ -1,4 +1,4 @@
-"""Locally nameless binding operations (docs/uexpr.md §3).
+"""Locally nameless binding operations (design/uexpr.md §3).
 
 Full de Bruijn substitution with index shifting: every operation is correct on
 terms with dangling indices, and shifting is a no-op on closed terms.
@@ -95,7 +95,7 @@ def replaced(
 ) -> Term:
     """`term` with each variable or column of a variable that is a key of `mapping`,
     read at `term`'s position, replaced by its value, shifted under binders
-    (docs/uexpr.md §3). A subterm that reads none of the keys is kept, and so is
+    (design/uexpr.md §3). A subterm that reads none of the keys is kept, and so is
     each term of `kept`, read at `term`'s position, wherever it stands."""
     if not mapping:
         return term
@@ -136,7 +136,7 @@ def replaced(
 
 def rename(term: Term, mapping: Mapping[int, int]) -> Term:
     """`term` with each dangling index `i` in `mapping` replaced by `mapping[i]`: a
-    permutation of the binders around it (docs/uexpr.md §3). Computed once per
+    permutation of the binders around it (design/uexpr.md §3). Computed once per
     term and the part of `mapping` it reads (`memo`)."""
     read = tuple(
         (i, mapping[i])

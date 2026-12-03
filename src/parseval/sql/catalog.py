@@ -1,7 +1,7 @@
-"""`catalog`: the entries of a dialect's catalog of functions (docs/dialects.md §3),
+"""`catalog`: the entries of a dialect's catalog of functions (design/dialects.md §3),
 each a rewrite into IR terms or a built-in, an `UninterpretedFunc` named for the
 dialect whose meaning the schema holds; and every other function, an
-`UninterpretedFunc` (docs/uexpr.md §5.9) named and typed by sqlglot, with the readers
+`UninterpretedFunc` (design/uexpr.md §5.9) named and typed by sqlglot, with the readers
 of a sqlglot call that build one, for the translator's aggregates and windows
 too."""
 
@@ -56,7 +56,7 @@ Entry = Rewrite | Builtin
 
 @dataclass(frozen=True, slots=True)
 class UserFunction:
-    """A function a caller gives a meaning (§3.4, docs/api.md §6): its name as SQL
+    """A function a caller gives a meaning (§3.4, design/api.md §6): its name as SQL
     calls it, its parameters' and result's SQL types in the dialect, and its value
     from the argument values, as the evaluator holds them (a decimal a `Fraction`);
     `strict`, NULL at a NULL argument without evaluating."""

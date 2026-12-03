@@ -1,5 +1,5 @@
 """The shared encoding agrees with the reference evaluator, through the proving
-encoder and `generate`'s alike (docs/generate.md §2, §7.5): each closed scalar term
+encoder and `generate`'s alike (design/generate.md §2, §7.5): each closed scalar term
 below, encoded through the solver, has the value `eval.py` computes. The values take
 every branch: NULL on either side, the orderings of two values, both signs, and whole
 truth tables. The proving encoder leaves every other operator uninterpreted."""
@@ -112,7 +112,7 @@ def _cases() -> list[Term]:
     for cond in TRUTHS:
         cases.append(Case(((cond, Const(1, INT)),), Const(2, INT)))
     # A map read at a key, NULL among them, met by `≡` and by `=`
-    # (docs/generate.md §7.5).
+    # (design/generate.md §7.5).
     counts = FiniteMap({-7: 2, None: 1, 7: 3}, 0)
     cells = FiniteMap({(2, -7): "a", (None, -7): "b", (-7, None): None}, None)
     for k in INTS:
@@ -173,7 +173,7 @@ def test_the_shared_encoding_has_the_evaluated_value(term: Term, owner: str) -> 
 @pytest.mark.parametrize("term", FORMATS, ids=[str(t) for t in FORMATS])
 def test_refutes_encoding_gives_a_format_the_evaluated_value(term: Term) -> None:
     """A function `refute` states, here `Format`, has the evaluator's meaning
-    (docs/generate.md §7.5)."""
+    (design/generate.md §7.5)."""
     _has_the_evaluated_value(term, ENCODERS["GeneratingEncoder"])
 
 
@@ -197,7 +197,7 @@ def _has_the_evaluated_value(
 def test_a_model_under_the_domains_holds_values_of_the_sorts() -> None:
     """Conditions that a string longer than `VARCHAR(1)`, day zero or a decimal past
     its precision would meet: with the encoder's domains, every value of the model
-    decodes into its sort (docs/generate.md §7.4)."""
+    decodes into its sort (design/generate.md §7.4)."""
     row = BVar(0, TupleSort((StringSort(1), DATE, DecimalSort(3, 1))))
     text, day, amount = (Attr(row, i) for i in range(3))
     conditions = [
@@ -219,7 +219,7 @@ def test_a_model_under_the_domains_holds_values_of_the_sorts() -> None:
 
 def test_no_float_past_the_doubles_is_in_the_domains() -> None:
     """`x > max double` holds for no float: the domains make it unsatisfiable, so the
-    solver never answers a real that no double reads back (docs/generate.md §7.4)."""
+    solver never answers a real that no double reads back (design/generate.md §7.4)."""
     x = BVar(0, FLOAT)
     solver = Z3Adapter()
     encoder = GeneratingEncoder(solver, frozenset(), SCHEMA)
@@ -232,7 +232,7 @@ def test_no_float_past_the_doubles_is_in_the_domains() -> None:
 @pytest.mark.parametrize("op", (LT3, LTE3, GT3, GTE3), ids=lambda op: op.__name__)
 def test_a_string_against_a_constant_orders_by_its_first_difference(c, op) -> None:
     """The first-difference encoding of `x op 'c'` is the solver's string order
-    (docs/generate.md §7.5)."""
+    (design/generate.md §7.5)."""
     solver = Z3Adapter()
     x = BVar(0, STRING)
     found = (
@@ -261,7 +261,7 @@ def test_a_string_against_a_constant_orders_by_its_first_difference(c, op) -> No
 )
 def test_a_string_reaches_the_solver_and_its_model_unchanged(text) -> None:
     """A string literal goes into the solver and a model's string comes out with the
-    same characters: no escape is read into or written from them (docs/generate.md
+    same characters: no escape is read into or written from them (design/generate.md
     §7.4)."""
     solver = Z3Adapter()
     x = solver.variable("x", Kind.STRING)
@@ -274,7 +274,7 @@ def test_assumptions_are_never_given_up_and_a_core_names_them() -> None:
     """`x > 1` with `x < 0` assumed and `x = 5` preferred: the preference is given up,
     the assumption never, and the answer is a core naming it; with `x < 9` assumed
     instead, a model that keeps it; with no assumption in the way, `Valid`
-    (docs/generate.md §6.5, §7.4)."""
+    (design/generate.md §6.5, §7.4)."""
     solver = Z3Adapter()
     x = solver.variable("x", Kind.INT)
     false = solver.literal(False, Kind.BOOL)
@@ -322,7 +322,7 @@ def test_the_proving_policy_states_the_logic_and_leaves_the_rest_unknown(
     """Integer arithmetic and `LIKE` with a constant pattern are exact, so a
     contradiction among them is refuted; a float's arithmetic is an uninterpreted
     function, as a database's doubles round, which refutes nothing but by
-    congruence (docs/generate.md §7.5)."""
+    congruence (design/generate.md §7.5)."""
     solver = Z3Adapter()
     hypothesis = ProvingEncoder(solver).factor(Indicator(fact))
     found = solver.check([hypothesis], solver.literal(False, Kind.BOOL))

@@ -1,4 +1,4 @@
-"""`cells`: the cells of a branch's requirements (docs/generate.md §6.5, §7.2): each row
+"""`cells`: the cells of a branch's requirements (design/generate.md §6.5, §7.2): each row
 variable written as its cells, the cells a requirement equates made one variable,
 and cells pinned at their current values."""
 

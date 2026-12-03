@@ -1,4 +1,4 @@
-"""The public API (docs/api.md): `disprove` gives each verdict on a pair made for it,
+"""The public API (design/api.md): `disprove` gives each verdict on a pair made for it,
 in each dialect, a shared `ORDER BY` and `LIMIT` stripped, and on a database system
 where a connection is given; a `NEQ`'s proof holds the evaluator's outcomes on its
 tables as rows, and `INSERT` statements that load into SQLite and separate the
@@ -104,7 +104,7 @@ def test_disprove_gives_the_verdict_of_the_pair(
     q1: str, q2: str, verdict: str, dialect: str
 ) -> None:
     """A `NEQ` carries its counterexample; an `UNKNOWN` and a `SYNTAX_ERROR` say
-    why in `error` (docs/api.md §3)."""
+    why in `error` (design/api.md §3)."""
     result = disprove(q1, q2, DDL, dialect)
     assert result.verdict == verdict, result.error
     assert (result.proof is not None) == (verdict == "NEQ")
@@ -120,7 +120,7 @@ def test_the_queries_are_compared_at_the_system_s_moment(
     connection: str | None, verdict: str
 ) -> None:
     """With a connection, `refute` evaluates at the system's moment: no row is before
-    2010 there, while at 2000-01-01 every row is (docs/api.md §3)."""
+    2010 there, while at 2000-01-01 every row is (design/api.md §3)."""
     result = disprove(
         "SELECT id FROM users WHERE DATE('now') < '2010-01-01'",
         "SELECT id FROM users",
@@ -137,7 +137,7 @@ def test_a_scalar_subquery_over_two_rows_is_its_first_only_in_sqlite(
 ) -> None:
     """Two users named `a`: the join counts both, the subquery SQLite's first; where
     a scalar subquery over two rows fails, the queries agree wherever it does not
-    (docs/dialects.md §2, docs/uexpr.md §5.4)."""
+    (design/dialects.md §2, design/uexpr.md §5.4)."""
     result = disprove(
         "SELECT COUNT(*) FROM users u JOIN users v ON u.age = v.id WHERE v.name = 'a'",
         "SELECT COUNT(*) FROM users WHERE age = (SELECT id FROM users WHERE name = 'a')",
@@ -151,7 +151,7 @@ def test_a_scalar_subquery_over_two_rows_is_its_first_only_in_sqlite(
 def test_the_system_decides_a_counterexample_a_tie_decides() -> None:
     """With a connection, SQLite's first row of the subquery is SQLite's own: the join
     counts both users named `a`, so the system separates the queries whichever row
-    it takes, and the counterexample is `NEQ` with the system's rows (docs/api.md
+    it takes, and the counterexample is `NEQ` with the system's rows (design/api.md
     §3)."""
     result = disprove(
         "SELECT COUNT(*) FROM users u JOIN users v ON u.age = v.id WHERE v.name = 'a'",
@@ -169,7 +169,7 @@ def test_the_system_decides_a_counterexample_a_tie_decides() -> None:
 def test_a_query_the_system_rejects_on_no_data_is_a_syntax_error() -> None:
     """SQLite has no `YEAR`: the system rejects the query on an empty database, a
     fault no data causes, where the evaluator reads `YEAR` as uninterpreted; the
-    error is the system's (docs/api.md §3)."""
+    error is the system's (design/api.md §3)."""
     ddl = "CREATE TABLE users (id INT PRIMARY KEY, name TEXT, born DATE)"
     query = "SELECT YEAR(born) FROM users"
     result = disprove(query, "SELECT name FROM users", ddl, "sqlite", "sqlite://")
@@ -182,7 +182,7 @@ def test_a_counterexample_s_results_are_the_queries_outcomes_on_its_tables(
     dialect: str,
 ) -> None:
     """The proof's rows are the evaluator's outcomes on its tables, a row once per
-    copy (docs/api.md §3)."""
+    copy (design/api.md §3)."""
     result = disprove(OLDER, YOUNGER, DDL, dialect)
     assert result.proof is not None and result.proof.results is not None
     schema = read_schema(DDL, dialect)
@@ -218,7 +218,7 @@ def test_a_counterexample_s_inserts_separate_the_queries_in_sqlite() -> None:
 
 def test_instantiate_db_gives_databases_that_meet_the_schema_and_load() -> None:
     """Its databases meet the schema, each `INSERT` script loads, and its coverage
-    is text (docs/api.md §4)."""
+    is text (design/api.md §4)."""
     result = instantiate_db(OLDER, DDL, "sqlite")
     schema = read_schema(DDL, "sqlite")
     assert len(result.inserts) == len(result.databases) > 1
@@ -241,7 +241,7 @@ def test_instantiate_db_runs_the_query_on_each_database_of_a_system() -> None:
 
 
 def test_instantiate_db_gives_the_system_s_error_where_it_rejects_the_query() -> None:
-    """SQLite has no `YEAR`: each database's result is its error (docs/api.md §4)."""
+    """SQLite has no `YEAR`: each database's result is its error (design/api.md §4)."""
     ddl = "CREATE TABLE users (id INT PRIMARY KEY, name TEXT, born DATE)"
     result = instantiate_db("SELECT YEAR(born) FROM users", ddl, "sqlite", "sqlite://")
     assert result.results is not None
@@ -262,7 +262,7 @@ def test_instantiate_db_gives_the_system_s_error_where_it_rejects_the_query() ->
     ids=["a column twice", "a type not read", "not parsed", "a missing table"],
 )
 def test_a_schema_parseval_cannot_read_raises_a_schema_error(ddl: str) -> None:
-    """Both functions raise, and return no verdict (docs/api.md §2)."""
+    """Both functions raise, and return no verdict (design/api.md §2)."""
     with pytest.raises(SchemaError):
         disprove(OLDER, YOUNGER, ddl, "postgres")
     with pytest.raises(SchemaError):
@@ -270,7 +270,7 @@ def test_a_schema_parseval_cannot_read_raises_a_schema_error(ddl: str) -> None:
 
 
 def test_a_schema_the_system_rejects_raises_a_ddl_error() -> None:
-    """parseval reads a CHECK on `YEAR`; SQLite has no `YEAR` (docs/api.md §2)."""
+    """parseval reads a CHECK on `YEAR`; SQLite has no `YEAR` (design/api.md §2)."""
     ddl = "CREATE TABLE users (id INT PRIMARY KEY, born DATE CHECK (YEAR(born) > 1900))"
     query = "SELECT id FROM users"
     with pytest.raises(DDLError):
@@ -294,7 +294,7 @@ def test_instantiate_db_raises_a_query_s_named_error(
     sql: str, error: type[ParsevalError]
 ) -> None:
     """A query that is no query, or that parseval does not translate, raises; a
-    second statement is never dropped (docs/api.md §2, §4)."""
+    second statement is never dropped (design/api.md §2, §4)."""
     with pytest.raises(error):
         instantiate_db(sql, DDL, "sqlite")
 
@@ -311,7 +311,7 @@ def test_with_a_connection_the_system_gives_a_function_its_values() -> None:
     """SQLite's `UNICODE` is no function parseval states. At its default, 0, every
     row meets `UNICODE(name) = 0`, a difference that reads a default; with a
     connection the evaluator reads SQLite's values, under which no row does
-    (docs/api.md §6)."""
+    (design/api.md §6)."""
     q1 = "SELECT id FROM users WHERE UNICODE(name) = 0"
     q2 = "SELECT id FROM users WHERE 1 = 0"
     alone = disprove(q1, q2, DDL, "sqlite")
@@ -322,7 +322,7 @@ def test_with_a_connection_the_system_gives_a_function_its_values() -> None:
 
 def test_a_callers_function_gives_a_difference_its_meaning() -> None:
     """With the caller's `reverse`, a difference through it reads no default: `NEQ`
-    without a connection (docs/api.md §6)."""
+    without a connection (design/api.md §6)."""
     reverse = UserFunction("reverse", ("TEXT",), "TEXT", lambda s: s[::-1])
     q1, q2 = "SELECT reverse(name) || 'x' FROM users", "SELECT name FROM users"
     assert disprove(q1, q2, DDL, "sqlite").verdict == "UNKNOWN"

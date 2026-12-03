@@ -1,5 +1,5 @@
 """Implicit promotion and casts, PostgreSQL's where a dialect does not read them
-otherwise (docs/uexpr.md §5.6, §9; docs/dialects.md §2)."""
+otherwise (design/uexpr.md §5.6, §9; design/dialects.md §2)."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def promote(left: ScalarSort, right: ScalarSort) -> ScalarSort:
             wider = left if _RANK[type(left)] > _RANK[type(right)] else right
             return DECIMAL if isinstance(wider, DecimalSort) else wider
     # SQLite and MySQL convert between any two families, by rules the IR's sorts do
-    # not state; PostgreSQL rejects the query (docs/uexpr.md §9).
+    # not state; PostgreSQL rejects the query (design/uexpr.md §9).
     raise UnsupportedError(
         Feature.COERCION, f"no implicit conversion between {left!r} and {right!r}"
     )
@@ -100,14 +100,14 @@ def common(terms: Sequence[Term]) -> list[Term]:
 
 def to_family(term: Term, target: ScalarSort) -> Term:
     """`term` as it is if it is in the family of `target`, else cast to `target`: an
-    implicit cast changes the family only (docs/uexpr.md §9)."""
+    implicit cast changes the family only (design/uexpr.md §9)."""
     return term if same_family(term.sort, target) else cast(term, target)
 
 
 def cast(term: Term, target: ScalarSort, kind: type[Cast | TryCast] = Cast) -> Term:
     """`CAST(term AS target)`, or `TRY_CAST` for `kind` `TryCast`, folded for a NULL
     and for a constant (`fold`): the casts of `eval.py` are the only ones, and any
-    other is unsupported (docs/uexpr.md §5.6, §9)."""
+    other is unsupported (design/uexpr.md §5.6, §9)."""
     if term.sort == target:
         return term
     if isinstance(term, Null):
@@ -120,7 +120,7 @@ def cast(term: Term, target: ScalarSort, kind: type[Cast | TryCast] = Cast) -> T
 def fold(term: Term) -> Term:
     """`term`, or the constant it evaluates to when its operands are constants and the
     evaluator computes it without a parameter (`folded`): the translator folds the
-    casts and negations of literals (docs/uexpr.md §9)."""
+    casts and negations of literals (design/uexpr.md §9)."""
     if not all(isinstance(child, Const) for child in term.children):
         return term
     found = folded(term)

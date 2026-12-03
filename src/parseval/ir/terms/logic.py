@@ -1,4 +1,4 @@
-"""Three- and two-valued predicates (docs/uexpr.md §4.3, §5.1, §5.5).
+"""Three- and two-valued predicates (design/uexpr.md §4.3, §5.1, §5.5).
 
 Suffix `3`: the result may be UNKNOWN. No suffix: the result is always TRUE or FALSE.
 """

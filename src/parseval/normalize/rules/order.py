@@ -1,4 +1,4 @@
-"""`order.*`: a LIMIT that keeps every row (docs/normalize.md §3.2)."""
+"""`order.*`: a LIMIT that keeps every row (design/normalize.md §3.2)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from parseval.normalize.rules.common import one
 
 def _keep_all(term: Term, facts: Facts) -> Iterator[Term]:
     """`Limit(B, n, o)` → `B` for no offset `o`, 0 or NULL, and a count `n` that is
-    NULL, no limit, or a constant `B` has at most `n` rows of (docs/normalize.md
+    NULL, no limit, or a constant `B` has at most `n` rows of (design/normalize.md
     §3.2)."""
     if not isinstance(term, Limit):
         return

@@ -1,4 +1,4 @@
-"""The canonical order of commutative arguments (docs/normalize.md §3.1): sorting is a
+"""The canonical order of commutative arguments (design/normalize.md §3.1): sorting is a
 permutative rule, applied only when the result is smaller in the term order."""
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from parseval.normalize.rules.common import CONVERSE, one
 def _sort(term: Term, facts: Facts) -> Iterator[Term]:
     """Commutative arguments in the term order: the arguments of `+`, `·`, AND and
     OR sorted, the sides of `=`, `<>` and `≡` with the smaller first, and `>`, `≥`
-    written as `<`, `≤` (docs/normalize.md §3.1)."""
+    written as `<`, `≤` (design/normalize.md §3.1)."""
     match term:
         case UAdd(args=args) | UMul(args=args) | And3(args=args) | Or3(args=args):
             ordered = tuple(sorted(args, key=term_key))

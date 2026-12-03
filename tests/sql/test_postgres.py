@@ -1,4 +1,4 @@
-"""PostgreSQL's meanings (docs/dialects.md §5, §7): each query evaluated by the
+"""PostgreSQL's meanings (design/dialects.md §5, §7): each query evaluated by the
 reference evaluator, the built-ins by their meanings (`refute`'s parameters), gives
 the value PostgreSQL documents for it, and, where a server
 is reachable (`PARSEVAL_POSTGRES`, a connection string), the rows PostgreSQL itself
@@ -66,7 +66,7 @@ def _ours(sql: str, database: Database) -> Counter[tuple[Value, ...]]:
 
 def _postgres(sql: str, database: Database) -> Counter[tuple[object, ...]]:
     """`sql`'s rows in PostgreSQL on `database`, the server keeping nothing
-    (docs/api.md §5)."""
+    (design/api.md §5)."""
     assert DSN is not None
     with DatabaseManager(DSN, DDL, read_schema(DDL, "postgres")) as system:
         (rows,) = system.run(database, (sql,))
@@ -110,7 +110,7 @@ def test_a_substring_from_a_positive_constant_is_substr() -> None:
 
 def test_rounds_digits_other_than_an_integer_are_unsupported() -> None:
     """PostgreSQL's `round` takes integer digits only, so `round(x, 2.0)` reads none as
-    SQLite and MySQL do (docs/dialects.md §3)."""
+    SQLite and MySQL do (design/dialects.md §3)."""
     with pytest.raises(UnsupportedError) as raised:
         translate("SELECT ROUND(x, 2.0) FROM t", SCHEMA)
     assert raised.value.feature is Feature.COERCION

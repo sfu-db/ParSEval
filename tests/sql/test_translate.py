@@ -1,4 +1,4 @@
-"""Translating SQL to the IR (docs/uexpr.md §9): the examples of §7 as the
+"""Translating SQL to the IR (design/uexpr.md §9): the examples of §7 as the
 hand-built terms of `examples.py`, the forms of one query that translate alike, each
 clause's term, and what is unsupported or an error."""
 
@@ -103,7 +103,7 @@ def sigma_over(var: FVar, body: Term) -> Sigma:
 
 
 def _stage(query: Term) -> Lam:
-    """The FROM/WHERE stage `F` of a SELECT `λt. Σ_w F(w) · …` (docs/uexpr.md §9)."""
+    """The FROM/WHERE stage `F` of a SELECT `λt. Σ_w F(w) · …` (design/uexpr.md §9)."""
     assert isinstance(query, Lam) and isinstance(query.body, Sigma)
     rows = query.body.bag
     assert isinstance(rows, Lam) and isinstance(rows.body, UMul)
@@ -445,7 +445,7 @@ def test_a_window_function_may_read_groups_and_key_the_order_by() -> None:
 
 
 def test_row_number_numbers_the_copies_of_each_row() -> None:
-    # λt. Σ_x ‖F(x)‖·Σ_c [1 <= c]·[c <= m(x)]·[t ≡ (x.0, pos(x, c))]   (docs/uexpr.md §5.3)
+    # λt. Σ_x ‖F(x)‖·Σ_c [1 <= c]·[c <= m(x)]·[t ≡ (x.0, pos(x, c))]   (design/uexpr.md §5.3)
     x, rv = fresh(R, "x"), fresh(R, "r")
     f = abstract(
         x, sigma_over(rv, UMul((Rel(("r",), rv), same(x, row(*columns(rv, 3))))))
@@ -492,7 +492,7 @@ def test_only_positional_windows_range_over_copies() -> None:
         assert isinstance(query, Lam) and isinstance(query.body, Sigma)
         inner = query.body.bag
         assert isinstance(inner, Lam)
-        # ‖P(w)‖ · Σ_c …  (docs/uexpr.md §5.3)
+        # ‖P(w)‖ · Σ_c …  (design/uexpr.md §5.3)
         return isinstance(inner.body, UMul) and isinstance(inner.body.args[1], Sigma)
 
     assert not copies("SELECT r.a, RANK() OVER (ORDER BY r.b) FROM r")
@@ -717,7 +717,7 @@ def test_nested_set_operations_and_subqueries_translate() -> None:
 )
 def test_ill_formed_queries_are_errors(sql: str, error: type[Exception]) -> None:
     """No query in any dialect is a `QueryError`; one SQLite orders by a row it
-    picks is unsupported (docs/uexpr.md §9)."""
+    picks is unsupported (design/uexpr.md §9)."""
     with pytest.raises(error):
         q(sql)
 
@@ -755,7 +755,7 @@ def test_a_column_of_a_one_row_query_is_its_value_in_every_group(
 ) -> None:
     """A query that aggregates without GROUP BY has at most one row, the empty key: a
     column of it read in an aggregate query is that row's value, NULL without rows
-    (docs/uexpr.md §9)."""
+    (design/uexpr.md §9)."""
     database = random_database(SCHEMA, seed, 3)
     params = seeded_params(seed)
     assert evaluate(query(sql), database, params) == evaluate(
@@ -764,7 +764,7 @@ def test_a_column_of_a_one_row_query_is_its_value_in_every_group(
 
 
 def test_without_a_dialect_integers_divide_as_integers() -> None:
-    """A schema read without a dialect reads as PostgreSQL (docs/dialects.md §2),
+    """A schema read without a dialect reads as PostgreSQL (design/dialects.md §2),
     whatever sqlglot's own dialect marks of `/`."""
     schema = read_schema("CREATE TABLE r (a INT PRIMARY KEY, b INT)")
     found = evaluate(
@@ -776,7 +776,7 @@ def test_without_a_dialect_integers_divide_as_integers() -> None:
 
 
 # A column neither grouped nor aggregated that the grouping keys determine in every
-# row (docs/uexpr.md §9), one way each.
+# row (design/uexpr.md §9), one way each.
 DETERMINED = [
     ("primary key", "SELECT r.a, r.b, COUNT(*) FROM r GROUP BY r.a"),
     (
@@ -882,7 +882,7 @@ def test_unsupported_sql_raises_the_feature_it_uses(sql: str, feature: Feature) 
 
 def test_a_row_in_a_subquery_of_other_sorts_is_cast_column_by_column():
     """`(r.a, r.b) IN (SELECT t.d, t.k …)` compares `r.a`, an Int, with the Decimal
-    `t.d`: each column takes its partner's family (docs/uexpr.md §5.6)."""
+    `t.d`: each column takes its partner's family (design/uexpr.md §5.6)."""
     term = query("SELECT r.a FROM r WHERE (r.a, r.b) IN (SELECT t.d, t.k FROM t)")
     assert "CAST(x3.0 AS Decimal)" in pretty(term)
 
@@ -897,6 +897,6 @@ def test_a_row_in_a_subquery_of_other_sorts_is_cast_column_by_column():
 )
 def test_a_datediff_that_counts_boundaries_truncates_its_operands(dialect, sql):
     """Dialects that count the unit boundaries crossed translate as `DateDiff` of
-    `DateTrunc`ed values (docs/uexpr.md §5.7)."""
+    `DateTrunc`ed values (design/uexpr.md §5.7)."""
     schema = read_schema("CREATE TABLE e (a DATE, b DATE);", dialect)
     assert "DATE_TRUNC(" in pretty(translate(sql, schema))

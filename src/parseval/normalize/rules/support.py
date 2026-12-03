@@ -1,4 +1,4 @@
-"""What an aggregate reads of its bag (docs/normalize.md §3.3): `agg.values`, its
+"""What an aggregate reads of its bag (design/normalize.md §3.3): `agg.values`, its
 elements that are not NULL; `agg.support`, which values occur, not how
 often, so the bag of `MIN` and `MAX` may be squashed; `agg.single`, the one value of
 a bag of at most one; `agg.nonempty`, whether a count's bag has a row."""
@@ -57,7 +57,7 @@ from parseval.normalize.rules.common import CONVERSE, one
 
 def _support(term: Term, facts: Facts) -> Iterator[Term]:
     """`A(λv. B(v))` → `A(λv. ‖B(v)‖)` for `A` among `Min` and `Max`, which read which
-    values occur and not how often (docs/laws.md B5), when `B(v)` is not known to be
+    values occur and not how often (design/laws.md B5), when `B(v)` is not known to be
     at most 1, where `squash.at_most_one` would drop the squash again."""
     match term:
         case Min(bag=Lam(param=v, body=body)) | Max(bag=Lam(param=v, body=body)):
@@ -68,7 +68,7 @@ def _support(term: Term, facts: Facts) -> Iterator[Term]:
 def _values(term: Term, facts: Facts) -> Iterator[Term]:
     """`Agg(λv. B(v))` → `Agg(λv. B(v)·[¬IsNull(v)])` for an aggregate of values,
     unless every summand of `B` shows `v` never NULL, as every summand of the empty
-    bag does: each skips NULL elements (docs/normalize.md §3.3)."""
+    bag does: each skips NULL elements (design/normalize.md §3.3)."""
     match term:
         case (
             Sum(bag=bag) | Avg(bag=bag) | Min(bag=bag) | Max(bag=bag) | Count(bag=bag)
@@ -89,7 +89,7 @@ def _single(term: Term, facts: Facts) -> Iterator[Term]:
     """`A(λv. B(v))` → `Scalar(λt. Σ_v B(v)·[t ≡ (v)])` for `A` among `Sum`, `Avg`,
     `Min` and `Max` when `Σ_v B(v) ≤ 1`: each is the one element of such a bag and
     NULL on the empty one, as the scalar subquery `SELECT v FROM B` is; cast to the
-    aggregate's sort where that is wider, which is exact (docs/laws.md §3, an
+    aggregate's sort where that is wider, which is exact (design/laws.md §3, an
     aggregate of at most one value). Decided at the aggregate, whose bag is the scope
     of `v`."""
     match term:
@@ -119,7 +119,7 @@ def _nested(term: Term, facts: Facts) -> Iterator[Term]:
     unit, so the aggregate of each group's aggregate, as often as the group occurs, is
     the aggregate of the groups' elements. `Min` and `Max` read only the support of
     their bag (`agg.support`), so for them the law holds under its squash too; `Sum`
-    counts each group's sum as often as it occurs, which a squash forgets (docs/laws.md
+    counts each group's sum as often as it occurs, which a squash forgets (design/laws.md
     §3, aggregates of aggregates). Decided at the outer aggregate, whose bag is the
     scope of `v`."""
     match term:
@@ -196,7 +196,7 @@ def _nonempty(term: Term, facts: Facts) -> Iterator[Term]:
     0` → `Not3(Exists(λv. B(v)·[¬IsNull(v)]))`, and so for each comparison with a
     constant that states the same over the naturals: `Count` is the number of its
     bag's elements that are not NULL, never NULL itself, and `0 < n` is `‖n‖`
-    (docs/laws.md §3 a count against zero; docs/normalize.md §3.3). A row is never
+    (design/laws.md §3 a count against zero; design/normalize.md §3.3). A row is never
     NULL, so `COUNT(*)` keeps its bag."""
     match term:
         case Compare3(left=left, right=right) | NullSafeEQ(left=left, right=right):

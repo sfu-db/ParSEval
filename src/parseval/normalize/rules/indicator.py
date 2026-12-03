@@ -1,5 +1,5 @@
-"""`indicator.*`: collapsing conditions into multiplicities (docs/normalize.md §3.2,
-§3.3; docs/uexpr.md §5.5)."""
+"""`indicator.*`: collapsing conditions into multiplicities (design/normalize.md §3.2,
+§3.3; design/uexpr.md §5.5)."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ SAME = Rule("indicator.same", (A,), Indicator(NullSafeEQ(A, A)), Nat(1))
 def _never_true(cond: Term) -> bool:
     """Whether the condition `cond` is never TRUE: FALSE or NULL, a `Case` whose
     values all are, a conjunction with a conjunct that is, or a disjunction whose
-    disjuncts all are (docs/normalize.md §3.2)."""
+    disjuncts all are (design/normalize.md §3.2)."""
     match cond:
         case Null() | Const(value=False):
             return True
@@ -57,7 +57,7 @@ def _never_true(cond: Term) -> bool:
 
 def _truth(term: Term, facts: Facts) -> Iterator[Term]:
     """`[b]` → 0 when `b` is never TRUE, and `[a ∨ b]` → `[b]` when `a` is: `[·]` asks
-    only whether its condition is TRUE (docs/normalize.md §3.2)."""
+    only whether its condition is TRUE (design/normalize.md §3.2)."""
     if not isinstance(term, Indicator):
         return
     if _never_true(term.cond):
@@ -75,14 +75,14 @@ NotNullLaw = Callable[[Indicator], tuple[Term, list[tuple[Term, ...]]] | None]
 
 
 def _is_null(factor: Indicator) -> tuple[Term, list[tuple[Term, ...]]] | None:
-    """`[IsNull(a)]` → 0 where `a` is never NULL (docs/normalize.md §3.2)."""
+    """`[IsNull(a)]` → 0 where `a` is never NULL (design/normalize.md §3.2)."""
     if isinstance(factor.cond, IsNull):
         return Nat(0), [(factor.cond.arg,)]
     return None
 
 
 def _is_not_null(factor: Indicator) -> tuple[Term, list[tuple[Term, ...]]] | None:
-    """`[¬IsNull(a)]` → 1 where `a` is never NULL (docs/normalize.md §3.2)."""
+    """`[¬IsNull(a)]` → 1 where `a` is never NULL (design/normalize.md §3.2)."""
     match factor.cond:
         case Not3(arg=IsNull(arg=a)):
             return Nat(1), [(a,)]
@@ -92,7 +92,7 @@ def _is_not_null(factor: Indicator) -> tuple[Term, list[tuple[Term, ...]]] | Non
 def _eq(factor: Indicator) -> tuple[Term, list[tuple[Term, ...]]] | None:
     """`[a = b]` → `[a ≡ b]` where, column by column, `a` or `b` is never NULL: where
     the other is NULL, `=` is UNKNOWN and `≡` FALSE, and `[·]` is 0 for both
-    (docs/normalize.md §3.2)."""
+    (design/normalize.md §3.2)."""
     if isinstance(factor.cond, EQ3):
         a, b = factor.cond.left, factor.cond.right
         pairs: list[tuple[Term, ...]] = list(zip(columns(a), columns(b), strict=True))
@@ -117,7 +117,7 @@ def _met(
 
 def _in_product(name: str, law: NotNullLaw) -> Procedure:
     """`law` on an indicator on its own, and on each indicator factor of a product,
-    where it may use what the other factors show (docs/normalize.md §5). What they
+    where it may use what the other factors show (design/normalize.md §5). What they
     show is one analysis of the product, made once; a result is built only where its
     requirements are met, since each would copy the product."""
 
@@ -144,14 +144,14 @@ NOT_NULL = _in_product("indicator.not_null", _is_not_null)
 EQUAL = _in_product("indicator.eq", _eq)
 
 # ---- subqueries ----------------------------------------------------------------------
-# The subquery rules of docs/uexpr.md §5.5: a subquery becomes bag structure. A
-# condition otherwise stays whole (docs/normalize.md §3.3).
+# The subquery rules of design/uexpr.md §5.5: a subquery becomes bag structure. A
+# condition otherwise stays whole (design/normalize.md §3.3).
 
 
 def _exists(term: Term, facts: Facts) -> Iterator[Term]:
     """`[Exists(Q₁) ∨ … ∨ Exists(Qₙ)]` → `‖Σ_t Q₁(t) + … + Σ_t Qₙ(t)‖`, for `n ≥ 1`
     and every disjunct an `Exists`: `‖·‖` maps `+` to `∨`, and `Exists` is never
-    UNKNOWN (docs/laws.md §3 the existence of a union; docs/normalize.md §3.3)."""
+    UNKNOWN (design/laws.md §3 the existence of a union; design/normalize.md §3.3)."""
     if not isinstance(term, Indicator):
         return
     match term.cond:
@@ -185,14 +185,14 @@ NOT_EXISTS = Rule(
 
 def _and(term: Term, facts: Facts) -> Iterator[Term]:
     """`[a ∧ b ∧ …]` → `[a]·[b]·…`, all arguments at once (one at a time would nest a
-    long conjunction as deep as it is long) (docs/normalize.md §3.2)."""
+    long conjunction as deep as it is long) (design/normalize.md §3.2)."""
     if isinstance(term, Indicator) and isinstance(term.cond, And3):
         yield from one(nary(UMul, [Indicator(a) for a in term.cond.args]), facts)
 
 
 def _idempotent(term: Term, facts: Facts) -> Iterator[Term]:
     """A product with a 0/1 factor twice → the product with it once: `[b]·[b] = [b]`,
-    and so for `‖B‖` and `UNot(B)`, each 0 or 1 (docs/normalize.md §3.2)."""
+    and so for `‖B‖` and `UNot(B)`, each 0 or 1 (design/normalize.md §3.2)."""
     if isinstance(term, UMul):
         kept: list[Term] = []
         for f in term.args:

@@ -1,5 +1,5 @@
 """`encode`: conditions as solver terms, the part the proving and the generating
-policies read alike (docs/generate.md §2, §7.5). A scalar is a pair, whether it
+policies read alike (design/generate.md §2, §7.5). A scalar is a pair, whether it
 is NULL and its value; a condition is TRUE, FALSE or UNKNOWN by Kleene's tables. The IR's
 logic, which `stated` lists, is encoded exactly as `eval.py` computes it; a function
 goes to the owner's policy, `Encoder.other`: the proving policy makes it an
@@ -86,7 +86,7 @@ class Pair(Generic[T]):
 
 
 def kind(sort: Sort) -> Kind:
-    """The solver's sort for the values of the scalar sort `sort` (docs/generate.md §7.5)."""
+    """The solver's sort for the values of the scalar sort `sort` (design/generate.md §7.5)."""
     match sort:
         case BoolSort():
             return Kind.BOOL
@@ -128,7 +128,7 @@ class Encoder(ABC, Generic[T]):
     variable `x` is `v<index>` (`v<index>.<column>` for a row), and a free variable is
     its name (`<name>.<column>`). Each term is encoded
     once for the run. An operator `stated` does not list goes to `other`, the owner's
-    policy (docs/generate.md §2)."""
+    policy (design/generate.md §2)."""
 
     def __init__(self, solver: Solver[T]) -> None:
         self.solver = solver
@@ -161,7 +161,7 @@ class Encoder(ABC, Generic[T]):
     @abstractmethod
     def undefined(self, term: Term, args: Sequence[T], k: Kind, failing: T) -> T:
         """The value of the partial operator `term` where it fails, at its arguments'
-        values `args`, by the owner's policy: `undefined:<operator>` (docs/uexpr.md
+        values `args`, by the owner's policy: `undefined:<operator>` (design/uexpr.md
         §5.4). `failing` is the condition under which it fails there."""
 
     # ---- truth ------------------------------------------------------------------------
@@ -329,7 +329,7 @@ class Encoder(ABC, Generic[T]):
     def _text_order(self, op: type[Term], p: Pair[T], c: str) -> Pair[T]:
         """The string `p` against the constant `c` in the order `op`, by the first
         position where they differ: `p` begins with the first `i` characters of `c`,
-        then ends or has a smaller (greater) character at `i` (docs/generate.md
+        then ends or has a smaller (greater) character at `i` (design/generate.md
         §7.5)."""
         s = self.solver
         n = len(c)
@@ -428,7 +428,7 @@ class Encoder(ABC, Generic[T]):
     # ---- maps -------------------------------------------------------------------------
 
     def _at(self, term: At) -> Pair[T]:
-        """`At(m, k)` (docs/generate.md §7.5): the value of the entry whose key `k` is,
+        """`At(m, k)` (design/generate.md §7.5): the value of the entry whose key `k` is,
         an `ite` over the map's entries, the default where it is none. A key is its
         NULL part and its value, the value fixed to its sort's default where it is
         NULL, so a NULL key is one entry under `≡`; under `=` a key whose NULL part is
@@ -492,7 +492,7 @@ class Encoder(ABC, Generic[T]):
     def arithmetic(self, term: Term, left: Term, right: Term) -> Pair[T]:
         """`+`, `-`, `*`, `/` and `%` on numbers, as `eval.py`'s
         `_arithmetic`: NULL on NULL; `/` on `Int` and `%` truncate toward zero; at a
-        zero divisor, `/` and `%` are the owner's `undefined` (docs/uexpr.md §5.4)."""
+        zero divisor, `/` and `%` are the owner's `undefined` (design/uexpr.md §5.4)."""
         s = self.solver
         a, b = self.scalar(left), self.scalar(right)
         x, y = unify(s, a, b)
@@ -531,8 +531,8 @@ class Encoder(ABC, Generic[T]):
 @per_term
 def variables(term: Term) -> frozenset[Term]:
     """The solver's variables an abstract term reads: each scalar variable, and each
-    column of a row variable, as `x.i` (docs/generate.md §7.2); `generate`'s inputs and
-    cells (docs/generate.md §6.5, §7.2)."""
+    column of a row variable, as `x.i` (design/generate.md §7.2); `generate`'s inputs and
+    cells (design/generate.md §6.5, §7.2)."""
     match term:
         case BVar(sort=TupleSort(columns=columns)):
             return frozenset(Attr(term, i) for i in range(len(columns)))
@@ -564,7 +564,7 @@ def components(constraints: Sequence[Term]) -> list[list[Term]]:
     given, the groups in the order of their first constraint; a constraint that reads
     no variable is a group of its own. A group is independent of the others: KLEE's
     constraint independence (Cadar et al., OSDI 2008;
-    docs/generate.md §7.2)."""
+    design/generate.md §7.2)."""
     reads = [sorted(variables(c), key=name) for c in constraints]
     least = equivalence(((found[0], v) for found in reads for v in found[1:]), name)
     groups: dict[Term, list[Term]] = {}
@@ -588,7 +588,7 @@ ORDERS = (terms.LT3, terms.LTE3, terms.GT3, terms.GTE3)
 def stated(term: Term) -> bool:
     """Whether the shared encoding states the operator at the root of the scalar
     `term` exactly, as `Encoder.scalar` does; any other goes to the owner's policy
-    (docs/generate.md §2)."""
+    (design/generate.md §2)."""
     match term:
         case (
             BVar()

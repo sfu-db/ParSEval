@@ -1,11 +1,11 @@
-"""`main`: the public API (docs/api.md): `disprove` for two queries, `instantiate_db`
+"""`main`: the public API (design/api.md): `disprove` for two queries, `instantiate_db`
 and `coverage` for one, each over SQL text, a schema's DDL and a dialect, as
 ParSEval's are, with no time limits. `disprove` gives a verdict, an error and a
 proof; `instantiate_db` a suite's databases, their `INSERT` statements and what
 became of each branch; `coverage` how many of a query's branches a database covers.
 Given a connection string, a database system (`db_manager`) judges the
 counterexamples, runs the suite, and answers each branch's probe on a database as it
-is. A fault in the input raises a `ParsevalError` (docs/api.md §2)."""
+is. A fault in the input raises a `ParsevalError` (design/api.md §2)."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ __all__ = [
     "instantiate_db",
 ]
 
-# What `disprove` concludes of two queries (docs/api.md §3): a counterexample that
+# What `disprove` concludes of two queries (design/api.md §3): a counterexample that
 # shows them apart; none found, or not translated; not a query.
 Verdict = Literal["NEQ", "UNKNOWN", "SYNTAX_ERROR"]
 Row = tuple[object, ...]
@@ -70,7 +70,7 @@ Tables = dict[str, list[Row]]  # each table's rows by its name, a row once per c
 
 @dataclass(frozen=True, slots=True)
 class Counterexample:
-    """A database the queries differ on (docs/api.md §3): its tables, each query's
+    """A database the queries differ on (design/api.md §3): its tables, each query's
     rows on it, None where the system rejects a query there, and its `INSERT`
     statements."""
 
@@ -82,7 +82,7 @@ class Counterexample:
 @dataclass(frozen=True, slots=True)
 class RunResult:
     """`disprove`'s verdict, why it is not `NEQ`, and the database that shows
-    it where there is one (docs/api.md §3)."""
+    it where there is one (design/api.md §3)."""
 
     verdict: Verdict
     error: str | None = None
@@ -91,8 +91,8 @@ class RunResult:
 
 @dataclass(frozen=True, slots=True)
 class BranchStatus:
-    """A branch of a query, as text (docs/api.md §4): the kind of its decision, which
-    outcome, what became of it, and its context printed (docs/generate.md §3)."""
+    """A branch of a query, as text (design/api.md §4): the kind of its decision, which
+    outcome, what became of it, and its context printed (design/generate.md §3)."""
 
     decision: str
     outcome: str
@@ -102,7 +102,7 @@ class BranchStatus:
 
 @dataclass(frozen=True, slots=True)
 class GenerationResult:
-    """A query's suite (docs/api.md §4, docs/generate.md §5): its databases, the empty
+    """A query's suite (design/api.md §4, design/generate.md §5): its databases, the empty
     one first, each one's `INSERT` statements, what became of each branch, and with a
     connection the query's rows on each database, or the system's error there."""
 
@@ -127,7 +127,7 @@ def disprove(
     `dialect`, a final `ORDER BY` and `LIMIT` both share stripped, by `refute`; with
     a `connection`, the URL of a
     database system, one connection to it for the pair, the statement moment its
-    clock gives, and a counterexample judged by the queries' rows there (docs/api.md
+    clock gives, and a counterexample judged by the queries' rows there (design/api.md
     §3); `functions`, the caller's, given their meanings (§6). A schema parseval
     cannot read raises `SchemaError`, one the system rejects `DDLError` (§2)."""
     read = read_schema(schema, dialect, functions)
@@ -174,7 +174,7 @@ def _judged(
 
 def _system(manager: DatabaseManager, queries: tuple[str, str]) -> refute.System:
     """Both `queries`' rows on a database in `manager`'s system, or `Fails` where it
-    rejects one: the system `refute` judges its differences in (docs/refute.md §2)."""
+    rejects one: the system `refute` judges its differences in (design/refute.md §2)."""
 
     def run(database: Database) -> tuple[Fetched, Fetched] | refute.Fails:
         found = _run(manager, database, queries)
@@ -187,7 +187,7 @@ def _system(manager: DatabaseManager, queries: tuple[str, str]) -> refute.System
 
 
 def _counterexample(found: refute.Counterexample, schema: Schema) -> RunResult:
-    """The verdict a counterexample shows, with it (docs/api.md §3, docs/refute.md §1,
+    """The verdict a counterexample shows, with it (design/api.md §3, design/refute.md §1,
     §3): judged by a system, `NEQ` where it separates the queries, else `UNKNOWN` with
     its rows or its error; without one, `NEQ` where it holds as it is, else
     `UNKNOWN`."""
@@ -235,7 +235,7 @@ def instantiate_db(
     `dialect`, with each database's `INSERT` statements and what became of each
     branch; with a `connection`, the URL of a database system, the suite grown at
     the moment its clock gives, and the query's rows on each database there, or the
-    system's error (docs/api.md §4); `functions`, the caller's, given their meanings
+    system's error (design/api.md §4); `functions`, the caller's, given their meanings
     (§6). A schema parseval cannot read raises
     `SchemaError`, one the system rejects `DDLError`; a query that is no query
     `QueryError`, one parseval does not translate `UnsupportedError` (§2)."""
@@ -278,7 +278,7 @@ def _run(
     manager: DatabaseManager, database: Database, queries: tuple[str, ...]
 ) -> tuple[Fetched, ...] | str:
     """Each of `queries`' rows on `database` in `manager`'s system, or the system's
-    error where it rejects one (docs/api.md §5)."""
+    error where it rejects one (design/api.md §5)."""
     try:
         return manager.run(database, queries)
     except Rejected as error:
@@ -287,13 +287,13 @@ def _run(
 
 def given_by(manager: DatabaseManager, schema: Schema) -> Given:
     """What `manager`'s system gives the evaluation: its statement moment, and its
-    values of the functions no meaning states (docs/api.md §3, §6)."""
+    values of the functions no meaning states (design/api.md §3, §6)."""
     return Given(_moment(manager, schema), _oracle(manager, schema))
 
 
 def _oracle(manager: DatabaseManager, schema: Schema) -> Oracle:
     """The system's value of a function at a point, `SELECT f(v₁, …)` on its empty
-    database, asked once per point (docs/api.md §6). A call with settings, or of a
+    database, asked once per point (design/api.md §6). A call with settings, or of a
     bag, has no such call; one the system rejects, or whose value is not of the
     call's sort, answers nothing."""
     answers: dict[tuple[UninterpretedFunc, tuple[Value, ...]], Answer | None] = {}
@@ -324,7 +324,7 @@ def _asked(
 
 
 def _held(value: object, sort: ScalarSort) -> Answer | None:
-    """A system's value as the evaluator holds it at `sort` (docs/api.md §6): NULL;
+    """A system's value as the evaluator holds it at `sort` (design/api.md §6): NULL;
     text read in the sort, as SQLite gives a date; a value of the sort as it is; any
     other, no answer."""
     match value:
@@ -344,7 +344,7 @@ _MOMENT = "SELECT CURRENT_TIMESTAMP"
 
 
 def _moment(manager: DatabaseManager, schema: Schema) -> datetime:
-    """The system's statement moment, in UTC (docs/api.md §3)."""
+    """The system's statement moment, in UTC (design/api.md §3)."""
     (rows,) = manager.run(_empty(schema), (_MOMENT,))
     return _utc(rows[0][0])
 
@@ -367,7 +367,7 @@ def _utc(value: object) -> datetime:
 
 def _tables(database: Database, schema: Schema) -> Tables:
     """`database`'s rows by table, a row once per copy, each table named as the
-    schema names it without the dialect's default schema (docs/api.md §3)."""
+    schema names it without the dialect's default schema (design/api.md §3)."""
     default = Namespace.of(schema.dialect or None).db
     found: Tables = {}
     for table in schema.tables:
@@ -379,7 +379,7 @@ def _tables(database: Database, schema: Schema) -> Tables:
 
 def _rows(outcome: Compared) -> list[Row]:
     """An evaluator's outcome as rows: a bag's rows once per copy, a list's in its
-    order (docs/uexpr.md §6)."""
+    order (design/uexpr.md §6)."""
     match outcome:
         case Bag():
             return list(outcome.elements())

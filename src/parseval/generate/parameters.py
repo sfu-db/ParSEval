@@ -1,6 +1,6 @@
 """`parameters`: what the evaluator reads besides a database, as `generate` evaluates
-(docs/generate.md §1): τ by the printed row, one statement moment and zone, the
-schema's built-ins by their meanings (docs/dialects.md §3.2, §3.4), and every other
+(design/generate.md §1): τ by the printed row, one statement moment and zone, the
+schema's built-ins by their meanings (design/dialects.md §3.2, §3.4), and every other
 uninterpreted function by the caller's oracle where it answers, else at its sort's
 default, the points so read recorded; and what the caller gives (`Given`)."""
 
@@ -17,27 +17,27 @@ from parseval.ir.values import MOMENT, default
 
 Point = tuple[str, tuple[Value, ...]]
 
-# The statement moment unless a caller gives a system's (docs/api.md §3).
+# The statement moment unless a caller gives a system's (design/api.md §3).
 NOW = MOMENT.replace(tzinfo=UTC)
 
 
 @dataclass(frozen=True, slots=True)
 class Answer:
-    """An oracle's value of a function at a point (docs/generate.md §2)."""
+    """An oracle's value of a function at a point (design/generate.md §2)."""
 
     value: Value
 
 
 # A caller's values of the functions no meaning states, at a point; None where it
-# gives none (docs/generate.md §2).
+# gives none (design/generate.md §2).
 Oracle = Callable[[UninterpretedFunc, tuple[Value, ...]], Answer | None]
 
 
 @dataclass(frozen=True, slots=True)
 class Given:
-    """What a caller gives the evaluation besides the database (docs/generate.md §1):
+    """What a caller gives the evaluation besides the database (design/generate.md §1):
     the statement moment, and an oracle for the functions no meaning states, a
-    system's with a connection (docs/api.md §3, §6)."""
+    system's with a connection (design/api.md §3, §6)."""
 
     now: datetime = NOW
     oracle: Oracle | None = None
@@ -54,7 +54,7 @@ def parameters(
     built-ins by its `evaluate`, NULL at a NULL argument when it is strict, and every
     other uninterpreted function by `given.oracle` where it answers, else at its
     sort's default, the points of those so read appended to `points`. A failing
-    partial operation (`undefined:…`, docs/uexpr.md §5.4) is no function a system
+    partial operation (`undefined:…`, design/uexpr.md §5.4) is no function a system
     has: the oracle is never asked it, so its point marks the failure."""
     oracle = given.oracle
 

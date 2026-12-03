@@ -1,4 +1,4 @@
-"""SQL queries to IR terms (docs/uexpr.md §9).
+"""SQL queries to IR terms (design/uexpr.md §9).
 
 Translation works with named variables: every FROM item gets a `fresh` variable,
 and `abstract` closes them, so a correlated reference simply uses the outer
@@ -115,9 +115,9 @@ _SetOperation = exp.Union | exp.Intersect | exp.Except
 def translate(sql: str, schema: Schema) -> Term:
     """Translate one SQL query over `schema` into a closed IR term: a bag, or an
     `OrderBy`/`Limit` when the query is ordered, read in the schema's dialect
-    (docs/dialects.md §2). Unqualified tables resolve as in `read_schema`, to the
+    (design/dialects.md §2). Unqualified tables resolve as in `read_schema`, to the
     dialect's default schema. Text that is no query raises `QueryError`, a query
-    parseval does not translate `UnsupportedError` (docs/api.md §2)."""
+    parseval does not translate `UnsupportedError` (design/api.md §2)."""
     dialect = schema.dialect or None
     statement = one_statement(sql, dialect)
     if not isinstance(statement, exp.Query):
@@ -150,7 +150,7 @@ def translate(sql: str, schema: Schema) -> Term:
 class _Bag:
     """A translated query: its bag (a `Lam`, or an `OrderBy`/`Limit` term), the names
     of its output columns, and for each the sets of output columns, by name, that
-    determine it (docs/uexpr.md §9)."""
+    determine it (design/uexpr.md §9)."""
 
     term: Term
     names: tuple[str, ...]
@@ -166,7 +166,7 @@ class _Bag:
 @dataclass(frozen=True)
 class _Column:
     """A column a FROM item exposes, with the sets of columns, by source and name, that
-    determine it (docs/uexpr.md §9): its table's primary key, the empty set for a
+    determine it (design/uexpr.md §9): its table's primary key, the empty set for a
     query with at most one row, and for the inner side of a LEFT JOIN the outer
     columns its ON equates to a key of that side."""
 
@@ -252,7 +252,7 @@ class _QueryContext(Context):
 
 @dataclass(frozen=True)
 class _StageContext(_QueryContext):
-    """An expression of a SELECT with aggregates or window functions (docs/uexpr.md
+    """An expression of a SELECT with aggregates or window functions (design/uexpr.md
     §9), which may call them."""
 
     groups: Groups | None
@@ -277,7 +277,7 @@ def _projections(node: exp.Select) -> list[exp.Expr]:
 def _aggregating(node: exp.Select, rules: Dialect) -> bool:
     """Whether `node` groups: GROUP BY, HAVING where the dialect groups by it, or an
     aggregate of its own in the SELECT list, ORDER BY or HAVING; not one of a
-    subquery, nor the function under OVER (docs/uexpr.md §9; docs/dialects.md
+    subquery, nor the function under OVER (design/uexpr.md §9; design/dialects.md
     §6.6)."""
     having = node.args.get("having")
     if node.args.get("group") or (having and not rules.having_filters):
@@ -372,10 +372,10 @@ class _Translator:
         first_row: bool = False,
     ) -> _Bag:
         """A query and its ORDER BY/LIMIT/OFFSET. ORDER BY is kept at the top level,
-        and in a subquery only together with LIMIT or OFFSET (docs/uexpr.md §6), or
+        and in a subquery only together with LIMIT or OFFSET (design/uexpr.md §6), or
         where only its first row is read (`first_row`), which is then the query under
-        `LIMIT 1` (docs/dialects.md §2). The outcome's columns, and those of a query
-        the system stores (`stored`), are the values it stores (docs/dialects.md
+        `LIMIT 1` (design/dialects.md §2). The outcome's columns, and those of a query
+        the system stores (`stored`), are the values it stores (design/dialects.md
         §6.5)."""
         stored = stored or top
         while isinstance(node, exp.Subquery):
@@ -450,7 +450,7 @@ class _Translator:
     ) -> tuple[
         Lam, tuple[str, ...], list[SortKey], tuple[tuple[frozenset[str], ...], ...]
     ]:
-        """A SELECT in stages (docs/uexpr.md §9): `F` (FROM/WHERE), `G` (groups) when
+        """A SELECT in stages (design/uexpr.md §9): `F` (FROM/WHERE), `G` (groups) when
         it aggregates, then `λt. Σ_w P(w) · [having(w)] · [t ≡ (…)]` over the window
         input `P`, which is `G` or `F`; with a positional window function, over the
         copies `c` of each row `w` (§5.3)."""
@@ -506,12 +506,12 @@ class _Translator:
         if groups is not None:
             row, bag, outputs = groups.regroup(outputs)
         if outputs.windows and outputs.conditions:
-            # Window functions read the rows HAVING keeps (docs/uexpr.md §9).
+            # Window functions read the rows HAVING keeps (design/uexpr.md §9).
             kept = [App(bag, row), *map(Indicator, outputs.conditions)]
             bag = abstract(row, product(kept))
             outputs = Outputs(outputs.wide, (), outputs.windows)
         # With a positional window function, each copy of a row is its own output
-        # row (docs/uexpr.md §5.3).
+        # row (design/uexpr.md §5.3).
         each = rows(bag, row, outputs.positional)
         outputs = outputs.evaluate(bag, row, each.copy)
         result = fresh(row_sort(outputs.wide), "t")
@@ -579,7 +579,7 @@ class _Translator:
             if index is None:
                 if distinct:
                     # SQLite orders by a row of each group, which the IR does not
-                    # choose; other dialects reject it (docs/uexpr.md §9).
+                    # choose; other dialects reject it (design/uexpr.md §9).
                     raise UnsupportedError(
                         Feature.CLAUSE,
                         f"SELECT DISTINCT ordered by {ordered.this.sql()}, not selected",
@@ -597,7 +597,7 @@ class _Translator:
         ordering: list[exp.Ordered],
         stored: bool,
     ) -> tuple[Lam, tuple[str, ...], list[SortKey]]:
-        """UNION/INTERSECT/EXCEPT [ALL] (docs/uexpr.md §7). Each column gets the common
+        """UNION/INTERSECT/EXCEPT [ALL] (design/uexpr.md §7). Each column gets the common
         sort of the branches that type it; an untyped string literal widens a string
         column to unbounded `String`, and with no typed branch the column is `String`,
         PostgreSQL's `text`. Branch columns of another family are cast to it."""
@@ -736,7 +736,7 @@ class _Translator:
 
     def _bag_item(self, bag: _Bag, alias: str) -> _Body:
         """A derived table or CTE reference, applied (β-reduced when it is a `Lam`)
-        at a fresh variable, its columns determined by the query's keys (docs/uexpr.md
+        at a fresh variable, its columns determined by the query's keys (design/uexpr.md
         §9)."""
         variable = fresh(bag.element, alias)
         columns = [
@@ -775,7 +775,7 @@ class _Translator:
         return _outer_join(left, right, condition, side)
 
 
-# ---- dependencies: what determines a column (docs/uexpr.md §9) ------------------------
+# ---- dependencies: what determines a column (design/uexpr.md §9) ------------------------
 
 # A column by its source and name, which stay the same through joins.
 _Named = tuple[str, str]
@@ -891,7 +891,7 @@ def _output_keys(
     x: FVar,
 ) -> tuple[tuple[frozenset[str], ...], ...]:
     """For each output column of a SELECT, the sets of its output columns, by name,
-    that determine it (docs/uexpr.md §9): the empty set where it groups by the empty
+    that determine it (design/uexpr.md §9): the empty set where it groups by the empty
     set, so has at most one row; where it groups by one set its outputs all show,
     that set; else each determinant of its FROM items whose columns, or ones every
     row has equal to them, the outputs show, for the outputs its closure reaches."""
@@ -956,7 +956,7 @@ def _conjuncts(cond: Term) -> list[Term]:
 
 def _outer_join(left: _Body, right: _Body, on: Term | None, side: str) -> _Body:
     """`left side JOIN right ON on` as one variable over the combined row: the matched
-    part plus the unmatched parts with NULL padding (docs/uexpr.md §7)."""
+    part plus the unmatched parts with NULL padding (design/uexpr.md §7)."""
     left_terms = [column.term for column in left.columns]
     right_terms = [column.term for column in right.columns]
     row = fresh(row_sort(left_terms + right_terms), "j")

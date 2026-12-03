@@ -1,4 +1,4 @@
-"""A query's generation (docs/generate.md §5, §6): its suite meets the schema,
+"""A query's generation (design/generate.md §5, §6): its suite meets the schema,
 covers what it reports covered, keeps fixed rows apart from new ones by their keys,
 chases foreign keys, finds a branch infeasible only by the abstraction and a search
 that ends without rows missed, starts every database productive, and opens a
@@ -73,7 +73,7 @@ QUERIES = [
 
 def test_a_count_over_a_positional_window_is_searched() -> None:
     """The copy range `[lo ≤ c]·[c ≤ hi]` of a positional window under an aggregate
-    binds its counter (docs/generate.md §3.1): the search ends, its databases meet
+    binds its counter (design/generate.md §3.1): the search ends, its databases meet
     the schema."""
     suite = _suite(
         "SELECT x.b, COUNT(*) FROM (SELECT b, c, LEAD(c) OVER (PARTITION BY b ORDER BY a)"
@@ -349,7 +349,7 @@ def test_more_rows_than_a_limit_shows_are_covered(sql: str) -> None:
     assert beyond and all(status[b] is Status.COVERED for b in beyond)
 
 
-# ---- the cells solved (docs/generate.md §5.1) ----
+# ---- the cells solved (design/generate.md §5.1) ----
 
 
 def _two_rows_of_r(instance: Instance) -> tuple[OpenRows, Attr, Attr]:
@@ -441,7 +441,7 @@ def test_no_grown_database_gives_a_scalar_subquery_two_rows(sql: str) -> None:
     """`s` has no key, and the query reads its rows with `c = 1` beside a subquery
     over them, so a database can give the subquery two rows, where SQL fails; the
     search asks for at most one, and the query fails on no database it grows
-    (docs/generate.md §5.3)."""
+    (design/generate.md §5.3)."""
     normal = spnf(query(sql), FACTS)
     suite = _suite(sql)
     assert len(suite.databases) > 1
@@ -464,7 +464,7 @@ def test_a_count_the_path_compares_with_a_constant_is_a_group_of_its_copies() ->
     in the productive branch compares with a constant: the core reads it three times,
     one row of `s` and its copies, an input group whose multiplicity reaches three;
     the group's own row of `s` has a presence, so the run may drop it
-    (docs/generate.md §6.3, §6.5)."""
+    (design/generate.md §6.3, §6.5)."""
     sql = "SELECT r.a FROM r JOIN s ON r.b = s.b GROUP BY r.a HAVING COUNT(*) = 3"
     problem, rows = _inputs(sql, S)
     assert sorted(problem.most[i] for i in rows) == [1, 3]
@@ -473,7 +473,7 @@ def test_a_count_the_path_compares_with_a_constant_is_a_group_of_its_copies() ->
 def test_a_count_more_rows_could_change_proves_nothing() -> None:
     """`r.c = (SELECT COUNT(*) FROM s)` with `r.c > 5` needs six rows of `s`; over the
     one the branch opens it is blocked, which proves nothing: the productive branch is
-    not infeasible (docs/generate.md §8.2)."""
+    not infeasible (design/generate.md §8.2)."""
     suite = _suite("SELECT a FROM r WHERE r.c > 5 AND r.c = (SELECT COUNT(*) FROM s)")
     (status,) = [s for b, s in suite.coverage if b.outcome is Outcome.PRODUCTIVE]
     assert status is not Status.INFEASIBLE
@@ -485,7 +485,7 @@ def test_a_count_more_rows_could_change_proves_nothing() -> None:
 def test_a_count_past_a_threshold_is_covered_by_copies_of_one_row() -> None:
     """`HAVING COUNT(t.k) > 5` over `t`'s rows of one `r`: one candidate row of `t`,
     of multiplicity up to six, written as six rows that keep `r_a` and differ in their
-    key `k` (docs/generate.md §5.1)."""
+    key `k` (design/generate.md §5.1)."""
     sql = "SELECT r.a FROM r JOIN t ON t.r_a = r.a GROUP BY r.a HAVING COUNT(t.k) > 5"
     normal = spnf(query(sql), FACTS)
     assert any(evaluate(normal, d, PARAMS) for d in _suite(sql).databases)
@@ -554,7 +554,7 @@ def test_copies_never_vary_a_key_column_a_condition_reads() -> None:
 def test_copies_of_a_group_never_meet() -> None:
     """A group of `r` and `w` whose class `r.a = w.r_a` varies, of multiplicity four:
     four copies, each `w` row joining its own `r` row, so the join has four rows, not
-    sixteen (docs/generate.md §5.1)."""
+    sixteen (design/generate.md §5.1)."""
     problem = OpenRows(Instance(SCHEMA), 0)
     r, w = SCHEMA.table(R), SCHEMA.table(W)
     x, y = problem.group([r, w], 4, [{0: "a"}, {0: None, 1: "a"}])
@@ -569,7 +569,7 @@ def test_copies_of_a_group_never_meet() -> None:
 
 def test_a_large_limit_over_a_join_is_covered_by_copies_of_one_group() -> None:
     """`LIMIT 2 OFFSET 30` over `r ⋈ w` on `r`'s key needs 33 joined rows: one group
-    of 33 copies covers the `LIMIT` branch (docs/generate.md §3.5, §5.1)."""
+    of 33 copies covers the `LIMIT` branch (design/generate.md §3.5, §5.1)."""
     sql = "SELECT r.b FROM r JOIN w ON w.r_a = r.a ORDER BY r.c LIMIT 2 OFFSET 30"
     suite = _suite(sql)
     (status,) = [s for b, s in suite.coverage if b.outcome is Outcome.BEYOND]
@@ -582,7 +582,7 @@ def test_a_large_limit_over_a_join_is_covered_by_copies_of_one_group() -> None:
 def test_a_row_of_a_one_column_table_is_read_whole_as_a_row() -> None:
     """`NOT IN` over a table of one column reads an input row whole against the table's
     fixed rows: a key of the row's sort, which a row of one column keeps, not its
-    column's (docs/generate.md §6.5). The generation ends, every database valid."""
+    column's (design/generate.md §6.5). The generation ends, every database valid."""
     schema = read_schema("CREATE TABLE mynumbers (num INTEGER);", "mysql")
     sql = (
         "SELECT MAX(num) AS num FROM mynumbers WHERE num NOT IN "

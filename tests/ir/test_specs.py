@@ -1,4 +1,4 @@
-"""Tables and schemas (docs/uexpr.md §5.8): columns, keys, foreign keys and
+"""Tables and schemas (design/uexpr.md §5.8): columns, keys, foreign keys and
 checks, what makes them invalid, and `check_tables` on the terms that read them."""
 
 from fractions import Fraction

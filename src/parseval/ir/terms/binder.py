@@ -1,4 +1,4 @@
-"""Variables and the single binder `Lam` (docs/uexpr.md §3, §4.1)."""
+"""Variables and the single binder `Lam` (design/uexpr.md §3, §4.1)."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class BVar(Term):
 class FVar(Term):
     """Free variable, identified by name. Of a value sort it stands for a value; of
     any sort, `U` or a bag included, it is a parameter of a rewrite rule
-    (docs/normalize.md §2.1)."""
+    (design/normalize.md §2.1)."""
 
     name: str
     sort: Sort

@@ -1,4 +1,4 @@
-"""Facts that establish the conditions of rewrite rules (docs/normalize.md §5).
+"""Facts that establish the conditions of rewrite rules (design/normalize.md §5).
 
 Conditions are established by **analyses**, computed bottom-up from a term alone
 and cached per term, so every step is context-free.
@@ -105,7 +105,7 @@ class Rows:
 
 @dataclass(frozen=True, slots=True)
 class Fits:
-    """Every value `term` can take is a value of `sort` (docs/normalize.md §4.2)."""
+    """Every value `term` can take is a value of `sort` (design/normalize.md §4.2)."""
 
     term: Term
     sort: Sort
@@ -176,7 +176,7 @@ class Facts:
         """The scalars never NULL where the U term `factor` is positive, in order:
         the NOT NULL columns of `R(x)`, the operands of a comparison that is TRUE, `e`
         under `[¬IsNull(e)]`, and what each of the latter reads through operators NULL
-        whenever an operand is (docs/normalize.md §5)."""
+        whenever an operand is (design/normalize.md §5)."""
         return self._cached(
             "shows", factor, lambda: tuple(dict.fromkeys(_shown(factor, self)))
         )  # type: ignore[return-value]
@@ -189,7 +189,7 @@ class Facts:
     def shown_in(self, body: Term) -> frozenset[Term]:
         """The scalars of variables from outside the bag body `body` never NULL
         wherever it is positive: those every summand shows, read from outside
-        (docs/normalize.md §5)."""
+        (design/normalize.md §5)."""
         return self._cached("shown_in", body, lambda: self._shown_in(body))  # type: ignore[return-value]
 
     def _shown_in(self, body: Term) -> frozenset[Term]:
@@ -211,7 +211,7 @@ class Facts:
         its equalities make (`classes`) with one of those, since equal values are
         NULL together; a constant in the class shows it itself. Computed once per set
         of the factors that show something or entail an equality, however they are
-        ordered and whatever else the product holds (docs/normalize.md §5)."""
+        ordered and whatever else the product holds (design/normalize.md §5)."""
         parts = [f for f in factors(product) if self.shows(f) or equalities(f)]
         key = frozenset(parts)
         found = self._shown_by.get(key)
@@ -423,7 +423,7 @@ def _scalar_parts(term: Term) -> tuple[Term, ...]:
 def _without_binding(body: Term, index: int) -> tuple[Term, bool] | None:
     """`body` without its factor `[BVar(index) ≡ s]`, when that factor is the only
     occurrence of the variable: then `Σ` over the variable has at most one term, and
-    exactly one when `s` fits the variable's sort (docs/normalize.md §4.2). Returns the
+    exactly one when `s` fits the variable's sort (design/normalize.md §4.2). Returns the
     rest of `body` and whether `s` fits."""
     found = factors(body)
     for i, f in enumerate(found):
@@ -445,7 +445,7 @@ def _at_most(bounds: Bounds, exact: bool) -> Bounds:
 
 
 def fits_sort(source: Sort, target: Sort) -> bool:
-    """Whether every value of `source` is a value of `target` (docs/normalize.md §4.2)."""
+    """Whether every value of `source` is a value of `target` (design/normalize.md §4.2)."""
     if isinstance(source, TupleSort) and isinstance(target, TupleSort):
         return len(source.columns) == len(target.columns) and all(
             fits_sort(a, b) for a, b in zip(source.columns, target.columns)
@@ -518,7 +518,7 @@ def _strict_operands(term: Term) -> Iterator[Term]:
     """`term` and the scalars it reads through operators that are NULL whenever an
     operand is, all never NULL wherever `term` is not: the converse of `_STRICT`
     without `And3` and `Or3`, which Kleene logic keeps non-NULL on a NULL operand
-    (docs/normalize.md §5)."""
+    (design/normalize.md §5)."""
     yield term
     if isinstance(term, _STRICT) and not isinstance(term, And3 | Or3):
         for part in _scalar_parts(term):

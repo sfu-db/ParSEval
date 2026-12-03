@@ -1,0 +1,59 @@
+site_name: ParSEval
+site_description: Test databases that exercise every branch of a SQL query, and counterexamples that tell two queries apart.
+site_url: https://sfu-db.github.io/ParSEval/
+repo_url: https://github.com/sfu-db/ParSEval
+repo_name: sfu-db/ParSEval
+copyright: ParSEval, SFU Database Group
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Guide:
+      - Checking two queries: guide/disprove.md
+      - Generating databases: guide/databases.md
+      - Coverage on a database: guide/coverage.md
+      - Database systems and dialects: guide/systems.md
+      - Schemas and functions: guide/schema.md
+      - Errors: guide/errors.md
+  - How it works:
+      - Overview: how-it-works.md
+      - From SQL to the U-semiring: how-it-works/u-semiring.md
+      - Branches and coverage: how-it-works/coverage.md
+  - API reference: reference.md
+  - Results: results.md
+  - Publications: publications.md

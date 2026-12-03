@@ -1,4 +1,4 @@
-"""Scalar and boolean SQL expressions to IR terms (docs/uexpr.md §9), and the term
+"""Scalar and boolean SQL expressions to IR terms (design/uexpr.md §9), and the term
 builders the translators share.
 
 Shared by query translation and DDL CHECK constraints: the caller's `Context`
@@ -132,7 +132,7 @@ class Context:
     """What an expression may refer to besides its own operators: columns,
     subqueries, the aggregates and window functions of its query, and user-defined
     functions. Each place in a statement supports what it allows by overriding these;
-    anything else is unsupported (docs/uexpr.md §9)."""
+    anything else is unsupported (design/uexpr.md §9)."""
 
     def column(self, node: exp.Column) -> Term:
         raise UnsupportedError(Feature.EXPRESSION, f"column: {node.sql()}")
@@ -143,7 +143,7 @@ class Context:
 
     def first_row(self, node: exp.Expr) -> Term:
         """The bag of a subquery's first row: the subquery under `LIMIT 1`, its
-        `ORDER BY` kept (docs/dialects.md §2)."""
+        `ORDER BY` kept (design/dialects.md §2)."""
         raise UnsupportedError(Feature.EXPRESSION, f"subquery: {node.sql()}")
 
     def aggregate(self, node: exp.Expr) -> Term:
@@ -161,7 +161,7 @@ class Context:
 
     def functions(self, qualifier: tuple[str, ...], name: str) -> tuple[Function, ...]:
         """The overloads of a user-defined function, given its normalized qualifier
-        and its name as written (docs/uexpr.md §5.8)."""
+        and its name as written (design/uexpr.md §5.8)."""
         return ()
 
 
@@ -178,7 +178,7 @@ _ARITHMETIC: dict[type[exp.Expr], type[Arithmetic]] = {
 
 _MICROS = TimeUnit.MICROSECOND
 # A unit, by its canonical name (`canonical.unit_name`), as a canonical unit with a
-# multiplier (docs/uexpr.md §4.7).
+# multiplier (design/uexpr.md §4.7).
 _SHIFT_UNITS: dict[str, tuple[TimeUnit, int]] = {
     "YEAR": (TimeUnit.MONTH, 12),
     "QUARTER": (TimeUnit.MONTH, 3),
@@ -231,7 +231,7 @@ def _unit_name(node: exp.Expr | None) -> str:
 
 def _known_unit(node: exp.Expr | None) -> str | None:
     """The name of a function's unit, `_NO_UNIT` for none; None for a unit that is
-    no name, which the function's entry does not state (docs/dialects.md §3.2.1)."""
+    no name, which the function's entry does not state (design/dialects.md §3.2.1)."""
     if node is not None and not isinstance(node, exp.Var):
         return None
     return _unit_name(node)
@@ -286,7 +286,7 @@ class Expressions:
     def _dispatch(self, node: exp.Expr, expected: ScalarSort | None) -> Term:
         """The handler of the most specific class of `node` (`_HANDLERS`): an
         aggregate goes to the query's context, and any other function the IR gives no
-        meaning of its own is uninterpreted (docs/uexpr.md §5.9)."""
+        meaning of its own is uninterpreted (design/uexpr.md §5.9)."""
         raise UnsupportedError(
             Feature.EXPRESSION, f"{type(node).__name__}: {node.sql()}"
         )
@@ -375,7 +375,7 @@ class Expressions:
 
     def _any(self, cls: type[Compare3], left: exp.Expr, query: exp.Expr) -> Term:
         """`left op ANY (query)`: TRUE if some comparison is TRUE, UNKNOWN if none is
-        TRUE but some is UNKNOWN, else FALSE (docs/uexpr.md §5.5)."""
+        TRUE but some is UNKNOWN, else FALSE (design/uexpr.md §5.5)."""
         bag = self.context.subquery(query)
         assert isinstance(bag.sort, FnSort) and isinstance(bag.sort.param, TupleSort)
         row = fresh(bag.sort.param, "u")
@@ -409,7 +409,7 @@ class Expressions:
 
     def _scalar_subquery(self, node: exp.Subquery, expected: ScalarSort | None) -> Term:
         """A scalar subquery; where the dialect yields its first row, as SQLite,
-        `Scalar` of that row, never a failing one (docs/dialects.md §2, docs/uexpr.md
+        `Scalar` of that row, never a failing one (design/dialects.md §2, design/uexpr.md
         §5.4). One of more columns is no query in any dialect."""
         width = len(node.this.selects)
         if width != 1:
@@ -482,12 +482,12 @@ class Expressions:
 
     def stored(self, node: exp.Expr, expected: ScalarSort | None = None) -> Term:
         """`node`'s value as the system stores it in a table it materializes
-        (docs/dialects.md §6.5)."""
+        (design/dialects.md §6.5)."""
         return self.dialect.stored(node, self.translate(node, expected))
 
     def aggregand(self, term: Term, kind: type[Aggregate]) -> Term:
         """The value an aggregate of `kind` reads, as the dialect reads it
-        (docs/dialects.md §4.3)."""
+        (design/dialects.md §4.3)."""
         return self.dialect.aggregand(term, kind)
 
     def _neg(self, node: exp.Neg, expected: ScalarSort | None) -> Term:
@@ -553,7 +553,7 @@ class Expressions:
         return cls(self.translate(node.this), digits)
 
     def _function(self, node: exp.Expr, expected: ScalarSort | None) -> Term:
-        """A function call (docs/dialects.md §3): a volatile one unsupported; one an
+        """A function call (design/dialects.md §3): a volatile one unsupported; one an
         entry of the dialect's catalog covers, a rewrite's terms or a built-in's call;
         else a function of the schema (`_declared`)."""
         if isinstance(node, self.dialect.volatile):
@@ -575,7 +575,7 @@ class Expressions:
     def _declared(self, node: exp.Expr, qualifier: tuple[str, ...]) -> Term:
         """The call `node` of the one function the schema declares by its name
         (`declared_name`) that its arguments match (`called`), an `UninterpretedFunc`
-        named for it (docs/uexpr.md §5.8, docs/dialects.md §3.2.1, §3.4); a call
+        named for it (design/uexpr.md §5.8, design/dialects.md §3.2.1, §3.4); a call
         with settings no declaration reads is none. Else a function sqlglot knows,
         unqualified, is uninterpreted (§3.3); any other is unsupported, since
         sqlglot gives it no sort."""
@@ -597,7 +597,7 @@ class Expressions:
     ) -> tuple[Function, tuple[Term, ...]] | None:
         """The one function among `functions` whose signature the arguments `nodes`
         match, with them read at its parameters' sorts (`parameter`), cast there when
-        the call casts `implicit`ly; None when none or several match (docs/dialects.md
+        the call casts `implicit`ly; None when none or several match (design/dialects.md
         §3.2.1)."""
         found: list[tuple[Function, tuple[Term, ...]]] = []
         for function in functions:
@@ -662,7 +662,7 @@ class Expressions:
             left, right = cast(left, TIMESTAMP), cast(right, TIMESTAMP)
         if node.args.get("date_part_boundary"):
             # The unit boundaries crossed: the elapsed units between the values
-            # truncated to the unit (docs/uexpr.md §5.7).
+            # truncated to the unit (design/uexpr.md §5.7).
             left, right = (
                 DateTrunc(left, TimeUnit[name]),
                 DateTrunc(right, TimeUnit[name]),
@@ -692,7 +692,7 @@ class Expressions:
 
     def read_moment(self, node: exp.Expr) -> Term | None:
         """A date or moment a date function reads, as the dialect reads it
-        (docs/dialects.md §4.1, §4.5); None for a value it reads as no moment."""
+        (design/dialects.md §4.1, §4.5); None for a value it reads as no moment."""
         if isinstance(node, exp.TsOrDsToTimestamp | exp.TsOrDsToDate):
             node = node.this
         literal = node.unnest()
@@ -707,7 +707,7 @@ class Expressions:
         self, node: exp.TimeToStr, expected: ScalarSort | None
     ) -> Term | None:
         """`strftime(format, d)`: `Format` of a constant format whose directives
-        `Format` has, of a date or moment (docs/uexpr.md §5.10)."""
+        `Format` has, of a date or moment (design/uexpr.md §5.10)."""
         text = node.args.get("format")
         if not (isinstance(text, exp.Literal) and text.is_string):
             return None
@@ -718,7 +718,7 @@ class Expressions:
 
     def _like(self, node: exp.Binary, expected: ScalarSort | None) -> Term:
         """`LIKE` and `ILIKE`; a dialect's `LIKE` may ignore the case of ASCII letters
-        (docs/dialects.md §4.4)."""
+        (design/dialects.md §4.4)."""
         arg, pattern = self.text_operand(node.this), self.text_operand(node.expression)
         found = Like(
             arg, pattern, isinstance(node, exp.ILike) or self.dialect.like_fold
@@ -729,13 +729,13 @@ class Expressions:
         raise UnsupportedError(Feature.EXPRESSION, f"LIKE … ESCAPE: {node.sql()}")
 
     def text_operand(self, node: exp.Expr) -> Term:
-        """A string operand, as the dialect reads it (docs/dialects.md §4.4)."""
+        """A string operand, as the dialect reads it (design/dialects.md §4.4)."""
         return self.dialect.text(self.translate(node, STRING))
 
     def parameter(
         self, node: exp.Expr, sort: ScalarSort, implicit: bool
     ) -> Term | None:
-        """An argument at its parameter's `sort` (docs/dialects.md §3.2.1): an untyped
+        """An argument at its parameter's `sort` (design/dialects.md §3.2.1): an untyped
         literal taking it, a string as the dialect reads a string operand; cast to
         `sort` when the call casts `implicit`ly; None when it is of another family."""
         if isinstance(sort, StringSort):
@@ -748,7 +748,7 @@ class Expressions:
         return term if same_family(term.sort, sort) else None
 
     def absolute(self, node: exp.Abs, expected: ScalarSort | None) -> Term | None:
-        """`ABS(x)`: `CASE WHEN x < 0 THEN -x ELSE x END` of a number (docs/dialects.md
+        """`ABS(x)`: `CASE WHEN x < 0 THEN -x ELSE x END` of a number (design/dialects.md
         §3.1)."""
         x = self.translate(node.this, expected)
         sort = x.sort
@@ -762,7 +762,7 @@ class Expressions:
         self, node: exp.Date | exp.TsOrDsToDate, expected: ScalarSort | None
     ) -> Term | None:
         """`DATE(d)`: the date of the moment `d`, as a date function reads it
-        (docs/dialects.md §3.1); None with modifiers, a zone or a format, or over
+        (design/dialects.md §3.1); None with modifiers, a zone or a format, or over
         another value (§3.2.1)."""
         if any(node.args.get(k) for k in ("expressions", "zone", "format")):
             return None
@@ -807,7 +807,7 @@ _HANDLERS: dict[type[exp.Expr], _Handler] = {
     exp.Dot: Expressions._dot,
     exp.AggFunc: Expressions._aggregate,
     # Every other function, and `||`, which sqlglot models as an operator: the
-    # dialect's catalog (docs/dialects.md §3).
+    # dialect's catalog (design/dialects.md §3).
     exp.Func: Expressions._function,
     exp.DPipe: Expressions._function,
     **dict.fromkeys((exp.Like, exp.ILike), Expressions._like),

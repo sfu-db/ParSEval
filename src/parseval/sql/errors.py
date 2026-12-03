@@ -1,7 +1,7 @@
-"""Errors raised by `parseval.sql` for a query (docs/api.md §2): one that is no query,
+"""Errors raised by `parseval.sql` for a query (design/api.md §2): one that is no query,
 and one parseval does not translate; a term with no SQL of its meaning in a dialect
-(docs/coverage.md §3.4); a query's one statement, and the check that no clause goes
-unread (docs/uexpr.md §9)."""
+(design/coverage.md §3.4); a query's one statement, and the check that no clause goes
+unread (design/uexpr.md §9)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from parseval.ir.specs import ParsevalError
 
 
 class Feature(Enum):
-    """What `UnsupportedError` could not translate (docs/uexpr.md §9)."""
+    """What `UnsupportedError` could not translate (design/uexpr.md §9)."""
 
     STATEMENT = "statement"
     DATA_TYPE = "data type"
@@ -36,7 +36,7 @@ class Feature(Enum):
 
 class QueryError(ParsevalError):
     """The text is no query in any dialect: not one statement, not parsed, a name the
-    schema lacks, or parts that do not fit (docs/api.md §2)."""
+    schema lacks, or parts that do not fit (design/api.md §2)."""
 
 
 class UnsupportedError(ParsevalError):
@@ -50,7 +50,7 @@ class UnsupportedError(ParsevalError):
 
 class Unprobed(ParsevalError):
     """A term with no SQL of its meaning in the dialect, by its class: the branch whose
-    context holds it has no probe (docs/coverage.md §3.4)."""
+    context holds it has no probe (design/coverage.md §3.4)."""
 
     def __init__(self, term: str, detail: str) -> None:
         super().__init__(f"{term}: {detail}")
@@ -61,7 +61,7 @@ class Unprobed(ParsevalError):
 def check_args(node: exp.Expr, read: Collection[str]) -> None:
     """Raise `UnsupportedError` for an argument of `node` that is set, but not one of
     the arguments `read` that its translator reads: a clause it would drop
-    (docs/uexpr.md §9). sqlglot leaves an unset argument None or an empty list; a
+    (design/uexpr.md §9). sqlglot leaves an unset argument None or an empty list; a
     False is set, as `GROUP BY DISTINCT` sets `all`."""
     for key, value in node.args.items():
         if key not in read and value is not None and value != []:
@@ -71,7 +71,7 @@ def check_args(node: exp.Expr, read: Collection[str]) -> None:
 
 def one_statement(sql: str, dialect: DialectType) -> exp.Expr:
     """The one statement of `sql` in `dialect`; `QueryError` where sqlglot does not
-    tokenize or parse it, or where it is not one statement (docs/api.md §2)."""
+    tokenize or parse it, or where it is not one statement (design/api.md §2)."""
     try:
         statements = [s for s in sqlglot.parse(sql, read=dialect) if s is not None]
     except (TokenError, ParseError) as error:

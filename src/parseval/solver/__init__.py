@@ -1,4 +1,4 @@
-"""The SMT solver that `generate`'s two policies share (docs/generate.md §2, §7.5):
+"""The SMT solver that `generate`'s two policies share (design/generate.md §2, §7.5):
 its interface, its adapters, and the encoding of conditions as its terms."""
 
 from parseval.solver.interface import (

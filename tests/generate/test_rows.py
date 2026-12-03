@@ -1,4 +1,4 @@
-"""A target's rows (docs/generate.md §6.3, §6.4): its context read into rows, a term
+"""A target's rows (design/generate.md §6.3, §6.4): its context read into rows, a term
 asked past a count read once and written as copies, the cells it equates one class
 at the first value its tests pass, and the conditions those values miss solved. The
 rows meet the schema and the run covers the target on them."""
@@ -226,7 +226,7 @@ CHECKED = (
 def test_a_class_takes_the_csps_value_within_its_columns_check() -> None:
     """`kind LIKE '%rep%'` under `CHECK (kind IN (…))`: the class's value is the
     CSP's for the pattern and the CHECK, `'report'`; neither the pattern's text, which
-    the CHECK forbids, nor its shortest match `'rep'` (docs/generate.md §6.4)."""
+    the CHECK forbids, nor its shortest match `'rep'` (design/generate.md §6.4)."""
     schema = read_schema(CHECKED, "sqlite")
     facts = Facts(schema)
     sql = "SELECT id FROM act WHERE kind LIKE '%rep%'"

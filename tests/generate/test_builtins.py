@@ -1,5 +1,5 @@
-"""A dialect's built-ins and a caller's functions (docs/dialects.md §3.2, §3.4,
-docs/uexpr.md §5.11): a call is an `UninterpretedFunc` named for its declaration,
+"""A dialect's built-ins and a caller's functions (design/dialects.md §3.2, §3.4,
+design/uexpr.md §5.11): a call is an `UninterpretedFunc` named for its declaration,
 whose meaning the schema holds; `generate` evaluates it by its meaning, NULL at a NULL argument, and states it by
 its `encode` where it has one, so a difference `refute` finds through it is
 confirmed. A caller's function is declared as `CREATE FUNCTION` declares, by
@@ -49,7 +49,7 @@ def _called(term: Term) -> set[str]:
 def test_a_callers_function_is_called_by_every_spelling_of_its_name() -> None:
     """`UCASE` is MySQL's spelling of sqlglot's `UPPER`: one declaration names both;
     MySQL's function names are case-insensitive, though its identifiers are not
-    (docs/dialects.md §3.4, §6.6)."""
+    (design/dialects.md §3.4, §6.6)."""
     assert _called(_query("SELECT LENGTH(s), UPPER(s) FROM p")) == {
         "length",
         "public.upper",
@@ -74,7 +74,7 @@ def test_a_caller_changes_none_of_the_dialects_functions(
     function: UserFunction, dialect: str
 ) -> None:
     """A name whose calls the dialect's catalog reads, under any spelling, or a
-    volatile one, would never reach a caller's meaning (docs/dialects.md §3.4)."""
+    volatile one, would never reach a caller's meaning (design/dialects.md §3.4)."""
     with pytest.raises(SchemaError, match="reads its calls as"):
         read_schema(DDL, dialect, [function])
 
@@ -95,7 +95,7 @@ def test_a_caller_changes_none_of_the_dialects_functions(
 )
 def test_ddl_declares_any_function_it_creates(declared: str) -> None:
     """DDL is read as given: a declaration whose calls the catalog reads, or that
-    sqlglot reads with another arity, is no fault of the schema (docs/dialects.md
+    sqlglot reads with another arity, is no fault of the schema (design/dialects.md
     §3)."""
     assert read_schema(f"{DDL}; {declared}", "postgres").functions
 
@@ -129,7 +129,7 @@ def test_a_builtin_covers_the_calls_its_signature_matches(
 ) -> None:
     """A built-in's signature covers a call with its number of arguments, each of
     its parameter's sort, and no setting that selects another meaning; any other
-    call stays uninterpreted (docs/dialects.md §3.2, §3.3)."""
+    call stays uninterpreted (design/dialects.md §3.2, §3.3)."""
     schema = read_schema(DDL, dialect)
     assert _called(translate(sql, schema)) == {name}
 
@@ -158,7 +158,7 @@ def test_generate_evaluates_a_function_by_its_meaning_and_null_without_it() -> N
 
 
 def test_generate_states_a_builtin_that_has_an_encode() -> None:
-    """`length` has an `encode`; a caller's function has none (docs/dialects.md
+    """`length` has an `encode`; a caller's function has none (design/dialects.md
     §3.4)."""
     calls = {
         t.name: t
@@ -183,7 +183,7 @@ def test_a_difference_through_a_builtin_is_confirmed() -> None:
 
 def test_a_difference_through_a_callers_function_is_confirmed() -> None:
     """`UPPER(s)` and `s || 'x'` differ on every row; the difference reads `upper` by
-    the caller's meaning, no default (docs/api.md §6, docs/refute.md §1)."""
+    the caller's meaning, no default (design/api.md §6, design/refute.md §1)."""
     found = refute(
         _query("SELECT UPPER(s) FROM p"),
         _query("SELECT s || 'x' FROM p"),

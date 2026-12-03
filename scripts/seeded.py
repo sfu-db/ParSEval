@@ -1,6 +1,6 @@
 """Seeded random inputs for the reference evaluator: parameters (τ, `Now()`, ζ and
 an interpretation of the uninterpreted functions) and small databases that satisfy
-a schema's constraints (docs/normalize.md §9), and what a term observes on them."""
+a schema's constraints (design/normalize.md §9), and what a term observes on them."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def _random_value(sort: ScalarSort, rng: random.Random) -> Value:
 def _seeded_interpretation(seed: int):
     """A deterministic random interpretation: each point gets a random value of the
     function's sort, or NULL. It also interprets the partial operations where they
-    fail (docs/uexpr.md §5.4)."""
+    fail (design/uexpr.md §5.4)."""
 
     def interpret(func: UninterpretedFunc, args: tuple[Value, ...]) -> Value:
         rng = random.Random(repr((seed, func.name, func.options, args)))
@@ -122,7 +122,7 @@ def random_database(schema: Schema, seed: int, size: int = 3) -> Database:
 
 def observed(term: Term, schema: Schema, seed: int, size: int = 3) -> object:
     """What the closed `term` observes on the database of `seed` with up to `size`
-    rows per table (docs/uexpr.md §6): a query's bag as a `Counter`, an ordered
+    rows per table (design/uexpr.md §6): a query's bag as a `Counter`, an ordered
     query's list of rows, and the value of a scalar or U term."""
     db, params = random_database(schema, seed, size), seeded_params(seed)
     if not isinstance(term.sort, FnSort):

@@ -1,8 +1,8 @@
-"""The values of the scalar sorts (docs/uexpr.md §5.6): a text read as a value of a
+"""The values of the scalar sorts (design/uexpr.md §5.6): a text read as a value of a
 sort, as its input function reads a literal or a cast from a string, a value fitted
 to the limits of a sort, and the candidate values near a constant. The translator
 and the evaluator share them, so a literal and a cast mean one thing; `generate`'s
-values take their candidates from here (docs/generate.md §7.3)."""
+values take their candidates from here (design/generate.md §7.3)."""
 
 from __future__ import annotations
 
@@ -241,7 +241,7 @@ def _moved(value: date, by: timedelta) -> date | None:
 def neighbours(value: ConstValue) -> tuple[ConstValue, ...]:
     """The values one step either side of a constant, for numbers and dates: the
     candidates near a constant that the thresholds of `generate` take
-    (docs/generate.md §3.3)."""
+    (design/generate.md §3.3)."""
     match value:
         case bool() | str() | time() | datetime():
             return ()

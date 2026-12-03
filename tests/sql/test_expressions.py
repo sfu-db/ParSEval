@@ -1,4 +1,4 @@
-"""Scalar and boolean expressions (docs/uexpr.md §9: `expressions.py`): each
+"""Scalar and boolean expressions (design/uexpr.md §9: `expressions.py`): each
 translates to its term in every dialect's spelling, strings keep the lengths their
 columns and casts give, and ill-sorted or unsupported expressions are errors."""
 
@@ -210,7 +210,7 @@ CASES: list[tuple[str, Term]] = [
     ("ROUND(n, 1)", Round(n, c(1))),
     ("ROUND(n)", Round(n, c(0))),
     ("TRUNC(f)", Trunc(f, c(0))),
-    # `||` is uninterpreted like any other function (docs/uexpr.md §5.9).
+    # `||` is uninterpreted like any other function (design/uexpr.md §5.9).
     ("s || i", UninterpretedFunc("concat", (s, Cast(i, STRING)), STRING)),
     ("UPPER(s)", UninterpretedFunc("UPPER", (s,), STRING)),
     ("LENGTH(s)", UninterpretedFunc("length", (s,), INT)),
@@ -248,7 +248,7 @@ def test_an_expression_translates_to_its_term(sql: str, term: Term) -> None:
         ("DATE_ADD(d, INTERVAL 1 DAY)", "mysql", DateAdd(d, c(1), TimeUnit.DAY)),
         ("DATE_SUB(d, INTERVAL 1 YEAR)", "mysql", DateAdd(d, c(-12), TimeUnit.MONTH)),
         ("DATEADD(month, 1, d)", "snowflake", DateAdd(d, c(1), TimeUnit.MONTH)),
-        # SQL Server counts the unit boundaries crossed (docs/uexpr.md §5.7).
+        # SQL Server counts the unit boundaries crossed (design/uexpr.md §5.7).
         (
             "DATEDIFF(month, ts, ts2)",
             "tsql",
@@ -297,7 +297,7 @@ def test_a_string_has_a_length_only_from_its_column_or_a_cast() -> None:
 )
 def test_an_ill_sorted_expression_is_rejected(sql: str, error: type[Exception]) -> None:
     """Operands of two families are unsupported, as SQLite and MySQL convert between
-    them (docs/uexpr.md §9); an operator the IR does not define on its sorts is the
+    them (design/uexpr.md §9); an operator the IR does not define on its sorts is the
     IR's `SortError`."""
     with pytest.raises(error):
         translate(sql)

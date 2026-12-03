@@ -1,4 +1,4 @@
-"""The reference evaluator (docs/normalize.md §6): against SQLite on queries where
+"""The reference evaluator (design/normalize.md §6): against SQLite on queries where
 SQLite and PostgreSQL agree, and on the semantics SQLite does not share."""
 
 import math
@@ -125,7 +125,7 @@ def test_ordered_queries_agree_with_sqlite(sql, seed):
     "sql", ["SELECT a, b FROM r ORDER BY a DESC", "SELECT a FROM r ORDER BY b, c"]
 )
 def test_an_ordered_query_read_as_a_bag_has_its_rows(sql, seed):
-    """`unordered` is the bag of an ordered query's rows (docs/uexpr.md §4.6, §6)."""
+    """`unordered` is the bag of an ordered query's rows (design/uexpr.md §4.6, §6)."""
     db = random_database(SCHEMA, seed)
     term = translate(sql, SCHEMA)
     params = seeded_params(seed)
@@ -143,7 +143,7 @@ def run(sql, db=DB, params=PARAMS):
 
 
 # A partial operation where it fails takes the interpretation's value of
-# `undefined:<operator>` (docs/uexpr.md §5.4); this one gives 42.
+# `undefined:<operator>` (design/uexpr.md §5.4); this one gives 42.
 UNDEFINED = Params(PARAMS.tiebreak, PARAMS.now, PARAMS.zone, lambda func, args: 42)
 
 
@@ -156,7 +156,7 @@ def test_rows_filtered_by_where_are_not_evaluated():
 
 
 def test_a_conjunct_of_a_where_probes_and_filters_alone():
-    """`[φ ∧ ψ]` is planned as `[φ]·[ψ]` (docs/normalize.md §6): `r.b = s.b` probes
+    """`[φ ∧ ψ]` is planned as `[φ]·[ψ]` (design/normalize.md §6): `r.b = s.b` probes
     `s`, so `SIGN`, an uninterpreted function, is read on the one joined pair, not on
     the nine pairs of the product."""
     calls = []
@@ -177,7 +177,7 @@ def test_a_conjunct_of_a_where_probes_and_filters_alone():
 
 def test_a_table_is_looked_up_by_every_known_column():
     """`r.b = s.b` and `r.c = s.c` put each column of `s` in a class `r` makes known
-    (docs/normalize.md §6): `s` is looked up by both at once, so `SIGN`, read first,
+    (design/normalize.md §6): `s` is looked up by both at once, so `SIGN`, read first,
     is read on the one row of `s` that meets both, not on the three that meet `b`."""
     calls = []
 
@@ -194,7 +194,7 @@ def test_a_table_is_looked_up_by_every_known_column():
 
 def test_a_join_follows_its_equalities_before_a_constant_lookup():
     """Each of `x` and `y` can be looked up at the constant `c = 0`, and `z` ties
-    them (docs/normalize.md §6): the join binds `x`, then `z` along `z.b = x.a`,
+    them (design/normalize.md §6): the join binds `x`, then `z` along `z.b = x.a`,
     then `y` along `z.c = y.a`, so `SIGN` is read on the one tied pair, not on the
     nine pairs of `x` and `y`."""
     calls = []
@@ -215,7 +215,7 @@ def test_a_join_follows_its_equalities_before_a_constant_lookup():
 
 def test_a_correlated_join_starts_at_the_outer_row_before_a_constant():
     """`z` can be looked up at the outer row (`z.b = r.a`) and `y` at the constant
-    `c = 0` (docs/normalize.md §6): for each outer row the join starts at `z`, which
+    `c = 0` (design/normalize.md §6): for each outer row the join starts at `z`, which
     only `r.a = 1` finds and which ties no `y`, so `SIGN(y.b)` is never read, where
     starting at `y` reads it on every `y` for each of the three outer rows."""
     calls = []
@@ -257,7 +257,7 @@ def test_avg_of_integers_is_exact():
 
 
 def test_a_float_sum_past_the_largest_double_is_infinite():
-    """As IEEE 754 rounds, and as SQLite answers (docs/uexpr.md §2)."""
+    """As IEEE 754 rounds, and as SQLite answers (design/uexpr.md §2)."""
     big = "CAST(1.7e308 AS DOUBLE PRECISION)"
     db = {R: {(1, 0, 0): 1, (2, 0, 0): 1}, S: {}}
     assert run(f"SELECT SUM({big}), AVG({big}) FROM r", db) == {(math.inf, math.inf): 1}
@@ -273,7 +273,7 @@ def test_ties_are_broken_by_the_tie_breaker():
     assert all(len(rows) == 1 for rows in outcomes)
 
 
-# Where τ decides an outcome (docs/normalize.md §6): r's rows (a, b, c), b tied.
+# Where τ decides an outcome (design/normalize.md §6): r's rows (a, b, c), b tied.
 TIED = {R: {(1, 0, 5): 1, (2, 0, 5): 1, (3, 1, 5): 1}, S: {}}
 TIES = [
     ("SELECT a FROM r ORDER BY b LIMIT 1", Ties(cut=True, order=False)),

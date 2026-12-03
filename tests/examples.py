@@ -1,4 +1,4 @@
-"""The translation examples of docs/uexpr.md §5.2 and §7, built by hand with named
+"""The translation examples of design/uexpr.md §5.2 and §7, built by hand with named
 variables, as the translator builds them: every SELECT is staged (§9). Schema:
 r(a, b, c) and s(b, c), all Int, with the unqualified table paths ("r",) and
 ("s",). `left_join` is the §7 form after normalization, with explicit de Bruijn

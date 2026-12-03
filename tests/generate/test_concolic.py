@@ -1,4 +1,4 @@
-"""The concolic domain against the concrete one (docs/generate.md §4.1, §6.5, §11): on
+"""The concolic domain against the concrete one (design/generate.md §4.1, §6.5, §11): on
 fixed rows and random values for every input of a target's input rows, the context's
 term and each atom evaluate to their values; where the context is positive, the
 evaluator finds the target's context positive on the database those values make; and
@@ -118,7 +118,7 @@ def _value(sort: ScalarSort, rng: random.Random) -> Value:
 
 def _assign(problem: OpenRows, condition: Term, rng: random.Random) -> None:
     """Random values for every input of the input rows; a varying class holds its
-    value, no input (docs/generate.md §6.5). A group's copies agree in what the
+    value, no input (design/generate.md §6.5). A group's copies agree in what the
     query reads, so the domain's one tuple of multiplicity `m` is the `m` rows `made`
     writes, where one table atom reads them (§6.5); a table two atoms read gets
     presences alone."""
@@ -182,7 +182,7 @@ def test_the_run_agrees_with_the_reference(sql: str, seed: int) -> None:
         failing: list[str] = []
         holds = evaluate_value(branch.condition, database, _recording(failing)) == 1
         if failing:
-            continue  # a database on which the query fails (docs/generate.md §1)
+            continue  # a database on which the query fails (design/generate.md §1)
         now = Current(PARAMS, env)
         for c in [*asked, *domain.atoms.values()]:
             if isinstance(c, Symbol):
@@ -195,7 +195,7 @@ def test_the_run_agrees_with_the_reference(sql: str, seed: int) -> None:
 
 
 def test_a_varying_class_reaches_no_requirement() -> None:
-    """`t.r_a = r.a` joins a group's rows through a varying class (docs/generate.md
+    """`t.r_a = r.a` joins a group's rows through a varying class (design/generate.md
     §6.5): its cells hold one value, so its equality holds inside the group, fails
     across groups, and no requirement reads a cell of it."""
     sql = "SELECT t.v, COUNT(*) FROM t JOIN r ON t.r_a = r.a GROUP BY t.v"
@@ -248,7 +248,7 @@ def test_a_product_read_through_an_equality_is_a_map_of_its_keys() -> None:
     """`‖Σ_z s(z)·[z.b ≡ y.b]‖` at an open row `y` of `r` reads the input `y.b` only
     through the equality: the product's rows are read once and counted at each key,
     so the three rows of `s`, holding two keys, ask conditions on one map, their
-    counts, read at `y.b`, and no case is recorded (docs/generate.md §6.5)."""
+    counts, read at `y.b`, and no case is recorded (design/generate.md §6.5)."""
     asked, domain = _asked_of_s(NullSafeEQ(Attr(Z, 0), Attr(Y, 1)))
     assert isinstance(asked, Symbol)
     (held,) = set(_maps(asked.term))
@@ -270,7 +270,7 @@ def test_a_probe_at_an_input_takes_the_case_its_value_selects() -> None:
     product is joined at the current values: `s`, which has no key, probed at `y.b`,
     a fresh value, finds no row, and the run records that `s` holds no row at `y.b`,
     one atom over the map of its rows' keys, never a condition for each of its rows
-    (docs/generate.md §6.5)."""
+    (design/generate.md §6.5)."""
     cond = And3((EQ3(Attr(Z, 0), Attr(Y, 1)), LT3(Attr(Z, 1), Attr(Y, 2))))
     asked, domain = _asked_of_s(cond)
     assert asked is False
@@ -283,7 +283,7 @@ def test_a_probe_at_an_input_takes_the_case_its_value_selects() -> None:
 
 def test_a_lookup_on_other_columns_takes_the_class_at_its_value() -> None:
     """The same lookup at a `y.b` that `s` holds takes the class of rows there, atom
-    `y.b = 1` (docs/generate.md §6.5)."""
+    `y.b = 1` (design/generate.md §6.5)."""
     instance = _with_s({(1, 0): 1, (1, 5): 1, (2, 0): 1})
     problem = OpenRows(instance, 0)
     (y,) = problem.group([SCHEMA.table(R)], 1, [{}])
@@ -313,7 +313,7 @@ def test_a_lookup_on_a_key_is_one_binding_the_solver_moves_to_any_row() -> None:
     on its key `a`: one binding, present where `r` holds a row at `y.b`, its cells
     the maps' there, with no decision; at each key `r` holds, and at one it does not,
     its condition is the evaluator's on the database the inputs make
-    (docs/generate.md §6.5)."""
+    (design/generate.md §6.5)."""
     instance = _instance({R: {(1, 10, 100): 1, (2, 20, 200): 1}})
     problem = OpenRows(instance, 0)
     (y,) = problem.group([SCHEMA.table(S)], 1, [{}])
@@ -337,7 +337,7 @@ def test_a_join_no_probe_looks_up_decides_its_input_rows_as_a_probe_does() -> No
     looks up: its equality is still the lookup. Over the input row `y` of `r` at
     `a = 1`, the input row `z` of `s` at `b = 5` and the fixed row `(7, 70)` of `s`,
     nothing meets now: each row is left out with an atom, never kept as a candidate
-    the requirement reads (docs/generate.md §6.5)."""
+    the requirement reads (design/generate.md §6.5)."""
     instance = _instance({S: {(7, 70): 1}})
     problem = OpenRows(instance, 0)
     (y,) = problem.group([SCHEMA.table(R)], 1, [{}])
@@ -362,7 +362,7 @@ def test_an_element_that_reads_an_input_groups_with_the_plain_element_it_equals(
     """`Σ_t ‖(Σ_z s(z)·[t ≡ z.b]) ∸ 1‖`, `DISTINCT b`'s duplicate, over the fixed row
     `(-1, 5)` and an input row whose `b` is `-1` now: the input's element joins the
     plain group of `-1`, atom `x.b ≡ -1`, and the two rows are one group of two, as
-    the concrete domain counts them (docs/generate.md §6.5)."""
+    the concrete domain counts them (design/generate.md §6.5)."""
     count, domain, problem, instance = _duplicate(-1)
     (x,) = problem.rows
     assert current(count) == 1
@@ -377,7 +377,7 @@ def test_an_element_that_reads_an_input_groups_with_the_plain_element_it_equals(
 def test_an_element_no_plain_group_holds_is_new_by_one_atom() -> None:
     """At `b = 3`, which no fixed row holds, the input's element is new: atom `G(x.b)
     = 0` over the map of the plain groups, and its group counts it alone
-    (docs/generate.md §6.5)."""
+    (design/generate.md §6.5)."""
     count, domain, _, _ = _duplicate(3)
     assert current(count) == 0
     (new,) = domain.atoms.values()
@@ -505,13 +505,13 @@ def test_a_requirement_grows_with_the_inputs_not_the_rows(name: str) -> None:
     """A lookup, a correlated read and an aggregate ask a term as large over a
     thousand fixed rows as over ten: the rows are read as maps, never one condition
     for each; a lookup's class, the rows at one key, is read row by row
-    (docs/generate.md §6.5, §11)."""
+    (design/generate.md §6.5, §11)."""
     assert _nodes(_read(name, 10)) == _nodes(_read(name, 1000))
 
 
 def test_a_grouping_grows_with_the_inputs_not_the_rows() -> None:
     """An input's element grouped among ten plain groups or a thousand asks one atom
-    of one size (docs/generate.md §6.5, §11)."""
+    of one size (design/generate.md §6.5, §11)."""
     sizes = []
     for rows in (10, 1000):
         instance = _with_s({(i, 0): 1 for i in range(rows)})
@@ -548,7 +548,7 @@ def test_a_multiplicity_that_encodes_logic_asks_a_formula(sql: str) -> None:
     """EXISTS, NOT EXISTS, IN, DISTINCT and joins ask conditions over atoms, with no
     sums or `CASE`, wherever the outcome is logic too: a summand, a condition, a
     join, a negation; counting outcomes (group sizes, group counts) count
-    (docs/generate.md §6.5)."""
+    (design/generate.md §6.5)."""
     instance = Instance(SCHEMA)
     instance.commit(random_database(SCHEMA, 0, 2))
     for branch in _targets(sql):
@@ -573,7 +573,7 @@ def test_an_operator_the_encoding_does_not_state_is_concretized_and_pinned(
 ) -> None:
     """`SIGN` is uninterpreted. On two cells its value is the evaluator's at the
     current inputs, a constant, and the cells it reads are pinned; on one cell it
-    stays a term, a test of the CSP (docs/generate.md §6.5, §7.3, §7.5)."""
+    stays a term, a test of the CSP (design/generate.md §6.5, §7.3, §7.5)."""
     instance = Instance(SCHEMA)
     (branch,) = [t for t in _targets(sql) if t.branch.outcome is Outcome.POSITIVE]
     problem = _inputs(branch, instance)
@@ -620,7 +620,7 @@ def test_a_self_join_over_rows_made_for_its_atoms_forms_one_binding(k: int) -> N
     atom: where the context asks that a binding exist, each atom binds the row made
     for it, so the join forms one binding, linear in the atoms; where it does not,
     every atom binds every row, a binding for each choice of a row for each atom
-    (docs/generate.md §6.5)."""
+    (design/generate.md §6.5)."""
     term, product = _self_join(k)
     instance = _with_s({})
     problem = OpenRows(instance, 0)
@@ -642,7 +642,7 @@ def test_under_a_negation_an_atom_meets_every_input_row_of_its_table() -> None:
     """`‖Σ_z s(z)·[z.b ≡ 1]·UNot(Σ_w s(w)·[w.c ≡ 2])‖` over one input row of `s` made
     for `s(z)`: the negation asks that no row of `s` meet it, so `s(w)` binds every
     input row of `s`, the one made for `s(z)` too, and the context is positive
-    exactly where it is on the database the row makes (docs/generate.md §6.5)."""
+    exactly where it is on the database the row makes (design/generate.md §6.5)."""
     inner = UMul((Rel(S, W), Indicator(NullSafeEQ(Attr(W, 1), Const(2, INT)))))
     outer = UMul(
         (
@@ -681,7 +681,7 @@ def test_the_run_finds_the_cores_binding_of_each_atom(sql: str) -> None:
     """The core makes each input row for one atom of the context, named by its
     summand as the context holds it, flattened squashes too, and the run names it
     alike: each target's context is positive at the core's values, its atoms bound
-    to the rows made for them (docs/generate.md §6.3, §6.5)."""
+    to the rows made for them (design/generate.md §6.3, §6.5)."""
     for branch in _targets(sql):
         problem = _inputs(branch, Instance(SCHEMA))
         assert problem.asking

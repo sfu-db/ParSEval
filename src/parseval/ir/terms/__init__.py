@@ -1,4 +1,4 @@
-"""U-expression IR terms (docs/uexpr.md §4)."""
+"""U-expression IR terms (design/uexpr.md §4)."""
 
 from parseval.ir.terms.aggregate import Aggregate, Avg, Count, Max, Min, Sum
 from parseval.ir.terms.base import SortError, Term, shape

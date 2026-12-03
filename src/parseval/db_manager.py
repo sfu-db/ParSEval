@@ -1,6 +1,6 @@
 """`db_manager`: a database system by its URL, SQLite, PostgreSQL or MySQL, through the
 driver the project has: a database loaded by its dump into an isolated database of
-the system, and queries run there (docs/api.md §5)."""
+the system, and queries run there (design/api.md §5)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class Rejected(Exception):
 
 
 class DDLError(ParsevalError):
-    """The system rejects the schema's DDL, with its error (docs/api.md §2)."""
+    """The system rejects the schema's DDL, with its error (design/api.md §2)."""
 
 
 # The errors SQLite reports on a statement; its others are a misuse of the driver.
@@ -60,7 +60,7 @@ class DatabaseManager:
     """The database system at `url`, holding the tables of `ddl`, the DDL `schema` was
     read from, for each run: one connection, opened on entering and closed on exit,
     reused by every `run`; each run an isolated database of its own, loaded by a
-    dump in the schema's dialect (docs/api.md §5)."""
+    dump in the schema's dialect (design/api.md §5)."""
 
     def __init__(self, url: str, ddl: str, schema: Schema) -> None:
         self.schema = schema
@@ -77,15 +77,15 @@ class DatabaseManager:
         """Each of `queries`' rows on `database`, loaded by its dump into an isolated
         database of the system and gone after; `Rejected` where the system reports
         an error on a statement, `DDLError` where on the schema's DDL; any other
-        failure of the driver propagates (docs/api.md §5)."""
+        failure of the driver propagates (design/api.md §5)."""
         script = dump(database, self.schema)
         inserts = [s.rstrip(";") for s in script.split(";\n") if s.strip()]
         return self._system.run(inserts, queries)
 
 
 class ExistingDatabase:
-    """The database at `url` as it is, which `coverage` probes (docs/api.md §5,
-    docs/coverage.md §2): one connection, opened on entering and closed on exit;
+    """The database at `url` as it is, which `coverage` probes (design/api.md §5,
+    design/coverage.md §2): one connection, opened on entering and closed on exit;
     each statement run in a read-only transaction, nothing created, loaded or
     dropped. A SQLite file is `sqlite:///path`, the path as SQLite opens it."""
 
@@ -321,7 +321,7 @@ _BINARY = "utf8mb4_0900_bin"
 class _MySQL:
     """MySQL: each run's tables made under one lock and dropped after, since its DDL is
     not transactional and a temporary table cannot be read twice in one query; in
-    the binary collation the dialect compares strings by (docs/dialects.md §6.1)."""
+    the binary collation the dialect compares strings by (design/dialects.md §6.1)."""
 
     def __init__(self, url: str, ddl: str, dialect: str) -> None:
         self.url = url
@@ -388,7 +388,7 @@ class _MySQL:
 
 def _mysql(url: str) -> pymysql.Connection[Any]:
     """A connection to the MySQL database at `url`, in the binary collation the
-    dialect compares strings by (docs/dialects.md §6.1)."""
+    dialect compares strings by (design/dialects.md §6.1)."""
     import pymysql
 
     parts = urlparse(url)

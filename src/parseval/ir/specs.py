@@ -1,5 +1,5 @@
-"""Schemas and integrity constraints (docs/uexpr.md §5.8), and the error of a schema
-parseval cannot read (docs/api.md §2)."""
+"""Schemas and integrity constraints (design/uexpr.md §5.8), and the error of a schema
+parseval cannot read (design/api.md §2)."""
 
 from __future__ import annotations
 
@@ -19,12 +19,12 @@ _V = TypeVar("_V")
 
 class ParsevalError(Exception):
     """An input that parseval, or the database system it checks against, cannot
-    take: the base of the errors the public API raises (docs/api.md §2)."""
+    take: the base of the errors the public API raises (design/api.md §2)."""
 
 
 class SchemaError(ParsevalError):
     """parseval cannot read the schema: its DDL does not parse, is invalid, or is
-    not translated (docs/api.md §2)."""
+    not translated (design/api.md §2)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,7 +61,7 @@ class ForeignKey:
 
 @dataclass(frozen=True, slots=True)
 class Function:
-    """The signature of a user-defined function (docs/uexpr.md §5.8, §5.9): its
+    """The signature of a user-defined function (design/uexpr.md §5.8, §5.9): its
     qualified path, and its parameter and result sorts. Calls to it are
     uninterpreted."""
 
@@ -72,7 +72,7 @@ class Function:
 
 @dataclass(frozen=True, slots=True)
 class BuiltinFunction:
-    """A dialect's built-in (docs/uexpr.md §5.11; docs/dialects.md §3.2): `function`,
+    """A dialect's built-in (design/uexpr.md §5.11; design/dialects.md §3.2): `function`,
     its name and signature, which the translator reads, a call being the
     `UninterpretedFunc` of its name; and its meaning, which only `generate` reads:
     `evaluate` its value from the argument values; `encode`, given a solver and the
@@ -199,7 +199,7 @@ class Schema:
     functions: tuple[Function, ...] = ()
     builtins: tuple[BuiltinFunction, ...] = ()
     # The sqlglot dialect the schema was read in, which its queries are read in;
-    # "" for sqlglot's default (docs/dialects.md §2).
+    # "" for sqlglot's default (design/dialects.md §2).
     dialect: str = ""
     _by_name: dict[tuple[str, ...], Table] = field(
         init=False, repr=False, compare=False
@@ -226,7 +226,7 @@ class Schema:
 
     def _expect_foreign_key(self, table: Table, fk: ForeignKey) -> None:
         """A foreign key references existing columns of the same families: into a key
-        a reference, into other columns an inclusion dependency (docs/uexpr.md
+        a reference, into other columns an inclusion dependency (design/uexpr.md
         §5.8)."""
         if fk.table not in self._by_name:
             raise SchemaError(

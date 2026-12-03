@@ -1,4 +1,4 @@
-"""`fresh`: the fresh values of a sort (docs/generate.md §8.1): `1, 2, …`, `"a", "b", …`,
+"""`fresh`: the fresh values of a sort (design/generate.md §8.1): `1, 2, …`, `"a", "b", …`,
 days or minutes from a fixed moment, each fitting the sort, and the one generator,
 for every family, that gives the first of them no cell of the sort's family
 holds."""

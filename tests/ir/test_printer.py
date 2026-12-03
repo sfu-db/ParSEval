@@ -1,4 +1,4 @@
-"""The printer (docs/uexpr.md §3): `show` in the notation of the docs, with
+"""The printer (design/uexpr.md §3): `show` in the notation of the docs, with
 operator precedence, binders named by depth and SQL literals, and `pretty`, which
 breaks what does not fit and names shared bags."""
 

@@ -1,4 +1,4 @@
-"""The total order on terms (docs/normalize.md §3.1): by class name, then by fields,
+"""The total order on terms (design/normalize.md §3.1): by class name, then by fields,
 with sorts and constants compared by value. De Bruijn indices make it α-invariant."""
 
 from __future__ import annotations

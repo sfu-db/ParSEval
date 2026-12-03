@@ -1,4 +1,4 @@
-"""`minimization`: a counterexample made small (docs/refute.md §5): rows removed,
+"""`minimization`: a counterexample made small (design/refute.md §5): rows removed,
 then cells simplified, while the database meets the schema and the difference
 stays."""
 

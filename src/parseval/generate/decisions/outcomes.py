@@ -1,5 +1,5 @@
 """`outcomes`: decisions, their outcomes, a branch as one outcome of one decision
-term, and what became of it (docs/generate.md §3.1, §3.2, §3.8)."""
+term, and what became of it (design/generate.md §3.1, §3.2, §3.8)."""
 
 from __future__ import annotations
 

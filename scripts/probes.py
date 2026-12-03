@@ -1,4 +1,4 @@
-"""Each query's branches and their probes, with no system (docs/coverage.md §6, P9-1):
+"""Each query's branches and their probes, with no system (design/coverage.md §6, P9-1):
 for every query of BIRD, the PostgreSQL set or LeetCode, each branch with its decision,
 its outcome, its context in the IR as the run reads it (`read_context`) and its probe
 in the dataset's dialect, or the class that leaves it unprobed; each probe written by

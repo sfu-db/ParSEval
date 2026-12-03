@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# A database system to check counterexamples in (docs/api.md §4); SQLite needs none.
+# A database system to check counterexamples in (design/api.md §4); SQLite needs none.
 postgres = ["psycopg[binary]>=3.3.9"]
 mysql = ["pymysql>=1.2.4"]
 
@@ -30,6 +30,9 @@ dev = [
     "pytest-xdist>=3.8.0",
     "ruff>=0.17.4",
 ]
+site = [
+    "mkdocs-material~=9.7.7",
+]
 
 [tool.pytest.ini_options]
 # The benchmarks' loaders and seeded databases, which tests share with the
@@ -44,7 +47,7 @@ markers = [
 mypy_path = "scripts"
 
 [[tool.mypy.overrides]]
-# Z3 ships no type stubs; only parseval/solver/z3.py imports it (docs/decide.md §6).
+# Z3 ships no type stubs; only parseval/solver/z3.py imports it (design/decide.md §6).
 module = ["z3", "z3.*"]
 ignore_missing_imports = true
 

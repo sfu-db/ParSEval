@@ -1,5 +1,5 @@
 """`feasibility`: whether a target is infeasible, decided once before its first
-proposal on the cardinality abstraction of its context (docs/generate.md §6.6) in the
+proposal on the cardinality abstraction of its context (design/generate.md §6.6) in the
 proving encoding (§7.5). The context, normalized, is a formula over witness rows,
 counts and the values of aggregates: a positive sum gives its binders witness rows,
 each with its table's membership; every other bag read as a number is a count, an

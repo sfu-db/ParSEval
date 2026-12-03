@@ -1,4 +1,4 @@
-"""SQL data types to IR sorts (docs/uexpr.md §2).
+"""SQL data types to IR sorts (design/uexpr.md §2).
 
 sqlglot already maps each dialect's type names to its canonical `DType`s (MySQL
 `TIMESTAMP` is `TIMESTAMPTZ`, PostgreSQL `NUMERIC` is `DECIMAL`), so only those

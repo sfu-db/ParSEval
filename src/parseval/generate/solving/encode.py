@@ -1,11 +1,11 @@
-"""`encode`: `generate`'s encoding of requirements (docs/generate.md §7.5): the shared
+"""`encode`: `generate`'s encoding of requirements (design/generate.md §7.5): the shared
 encoding, and the operators the proving policy leaves unknown whose meaning SMT states, each
 as `eval.py` computes it: `Format` as the text of its zero-padded fields, that text
 read as a number (`NumericPrefix`) by its fields, `ReadMoment`
 of a text as the moment whose text it is, casts of numbers and moments to text and
 between numbers, SQLite's `substr` at any constant
 start, `Float` arithmetic over the reals, and a dialect's built-in by its `encode`
-(docs/dialects.md §3.2). `states` lists them, and the concolic run
+(design/dialects.md §3.2). `states` lists them, and the concolic run
 concretizes any operator it does not list, so no function the solver may choose
 reaches it; a failing operator is its sort's default. Each variable is held within
 its sort's domain, which `decoded` reads back (§7.4)."""
@@ -88,7 +88,7 @@ _SPACING = Fraction(1, 2**52)
 def states(term: Term, schema: Schema) -> bool:
     """Whether `generate`'s encoding states the operator at the root of the scalar
     `term`, read over databases of `schema`: the shared encoding's, and those below
-    (docs/generate.md §7.5)."""
+    (design/generate.md §7.5)."""
     if stated(term):
         return True
     match term:
@@ -150,7 +150,7 @@ def _cast_stated(source: Sort, target: Sort) -> bool:
 
 
 class GeneratingEncoder(Encoder[T]):
-    """The encoding `generate` solves with (docs/generate.md §7.5), over databases of
+    """The encoding `generate` solves with (design/generate.md §7.5), over databases of
     `schema`, with the cells `concrete` never NULL (§7.2)."""
 
     def __init__(
@@ -283,7 +283,7 @@ class GeneratingEncoder(Encoder[T]):
         self, encode: Callable[..., T], args: Sequence[Term], sort: Sort
     ) -> Pair[T]:
         """A strict built-in: NULL when an argument is, else its `encode` of the
-        arguments' values (docs/dialects.md §3.2)."""
+        arguments' values (design/dialects.md §3.2)."""
         pairs = [self.scalar(arg) for arg in args]
         null = self.solver.or_([p.null for p in pairs])
         value = encode(self.solver, *(p.value for p in pairs))
@@ -294,7 +294,7 @@ class GeneratingEncoder(Encoder[T]):
     def same(self, left: Term, right: Term) -> T:
         """`≡`: texts written by fields by their characters (`_characters`); an
         integer's text against a constant or another's by the values (`_uncast`); else
-        the shared encoding's (docs/generate.md §7.5)."""
+        the shared encoding's (design/generate.md §7.5)."""
         s = self.solver
         written = self._written_pair(left, right)
         if written is not None:
@@ -327,7 +327,7 @@ class GeneratingEncoder(Encoder[T]):
         """The text `term` writes, by its characters: a constant; `Format(d, f)`; a
         date cast to text, `%Y-%m-%d`; a timestamp cast to text, `%Y-%m-%d
         %H:%M:%S` with `.` and six digits after it when its microseconds are not
-        zero, a layout for each (docs/generate.md §7.5). None for any other term."""
+        zero, a layout for each (design/generate.md §7.5). None for any other term."""
         s = self.solver
         true = s.literal(True, Kind.BOOL)
         match term:
@@ -440,7 +440,7 @@ class GeneratingEncoder(Encoder[T]):
         """The number the longest numeral prefix of the characters `chars` spells, as
         `numeric_prefix`: past the leading spaces, a sign, then the digits up to the
         first other character, each whole field its value times a power of ten, and
-        for a float the digits after a `.`; `0` where no digit is (docs/generate.md
+        for a float the digits after a `.`; `0` where no digit is (design/generate.md
         §7.5)."""
         s = self.solver
         k = 0
@@ -651,7 +651,7 @@ class GeneratingEncoder(Encoder[T]):
     def _float_order(self, op: type[Term], left: Term, right: Term) -> Pair[T]:
         """The order `op` with a gap the double's spacing at the operands: `a < b` is
         `a + (|a| + |b|)·2⁻⁵² < b`, so that the doubles read back keep the order
-        (docs/generate.md §7.5)."""
+        (design/generate.md §7.5)."""
         s = self.solver
         a, b = self.scalar(left), self.scalar(right)
         x, y = unify(s, a, b)
@@ -833,7 +833,7 @@ class _Field(Generic[T]):
 
 
 # A character of a text written by fields: a literal one, or the digit of a field at
-# a place, counted from the right from `0` (docs/generate.md §7.5).
+# a place, counted from the right from `0` (design/generate.md §7.5).
 _Char = str | tuple[_Field[T], int]
 # A written text: its NULL part, and its layouts, each a condition and its
 # characters; exactly one layout holds.
@@ -889,7 +889,7 @@ def _uncast(left: Term, right: Term) -> tuple[Term, Term | None] | None:
     integer to unbounded text against a constant, the integer the constant spells,
     or against a cast of an integer, its argument. The canonical text is injective,
     so this is exact and needs no string theory. None when neither applies;
-    `(x, None)` when the constant is the text of no integer (docs/generate.md §7.5)."""
+    `(x, None)` when the constant is the text of no integer (design/generate.md §7.5)."""
     for side, other in ((left, right), (right, left)):
         match side:
             case (

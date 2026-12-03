@@ -1,4 +1,4 @@
-"""The rules, in the order `spnf` tries them (docs/normalize.md §1, §3)."""
+"""The rules, in the order `spnf` tries them (design/normalize.md §1, §3)."""
 
 from parseval.normalize.rule import AnyRule
 from parseval.normalize.rules import (

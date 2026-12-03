@@ -1,4 +1,4 @@
-"""Identifier normalization shared by DDL and queries (docs/uexpr.md §5.8)."""
+"""Identifier normalization shared by DDL and queries (design/uexpr.md §5.8)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def function_name(name: str, dialect: DialectType) -> str:
     """A function's name as `dialect` resolves it, where it is declared and where it
     is called alike: as an unquoted identifier, but in lower case where the
     dialect's identifiers are case-sensitive, since its functions' names are not, as
-    MySQL's (docs/dialects.md §6.6)."""
+    MySQL's (design/dialects.md §6.6)."""
     found = normalize_name(name, dialect)
     strategy = Dialect.get_or_raise(dialect).NORMALIZATION_STRATEGY
     return found.lower() if strategy is NormalizationStrategy.CASE_SENSITIVE else found
@@ -56,7 +56,7 @@ def default_schema(dialect: DialectType) -> str | None:
 @dataclass(frozen=True)
 class Namespace:
     """The normalized default schema that completes table and function names
-    (docs/uexpr.md §9)."""
+    (design/uexpr.md §9)."""
 
     db: str | None
 

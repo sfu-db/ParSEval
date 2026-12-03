@@ -1,5 +1,5 @@
 """`agg.empty`, `exists.empty`: an aggregate and an EXISTS of the empty bag are their
-values there (docs/normalize.md §3.2; docs/laws.md B5)."""
+values there (design/normalize.md §3.2; design/laws.md B5)."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from parseval.normalize.rules.common import one
 
 def _aggregate(term: Term, facts: Facts) -> Iterator[Term]:
     """`Count(λx. 0)` → 0; `Sum`, `Avg`, `Min` and `Max` of `λx. 0` → NULL
-    (docs/normalize.md §3.2)."""
+    (design/normalize.md §3.2)."""
     match term:
         case Count(bag=Lam(body=Nat(value=0))):
             yield from one(Const(0, INT), facts)
@@ -43,7 +43,7 @@ def _aggregate(term: Term, facts: Facts) -> Iterator[Term]:
 
 
 def _exists(term: Term, facts: Facts) -> Iterator[Term]:
-    """`Exists(λx. 0)` → FALSE (docs/normalize.md §3.2)."""
+    """`Exists(λx. 0)` → FALSE (design/normalize.md §3.2)."""
     match term:
         case Exists(bag=Lam(body=Nat(value=0))):
             yield from one(FALSE, facts)

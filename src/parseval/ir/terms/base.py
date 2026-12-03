@@ -1,4 +1,4 @@
-"""The `Term` base class and shared sort-checking helpers (docs/uexpr.md §1)."""
+"""The `Term` base class and shared sort-checking helpers (design/uexpr.md §1)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class SortError(TypeError):
     """A term was built from children of the wrong sort."""
 
 
-# The live terms, by class and field values (docs/normalize.md §5).
+# The live terms, by class and field values (design/normalize.md §5).
 _INTERNED: weakref.WeakValueDictionary[tuple[object, ...], Term] = (
     weakref.WeakValueDictionary()
 )
@@ -50,7 +50,7 @@ class Term(metaclass=_Interned):
     """Base class of every IR node; never instantiated itself.
 
     Subclasses are frozen, slotted dataclasses declared with `eq=False`. Terms are
-    interned: equal terms are one object, so `==` is identity (docs/normalize.md
+    interned: equal terms are one object, so `==` is identity (design/normalize.md
     §5). The hash, the children and a computed sort (`computed_sort`) are computed
     once and kept in slots, so looking a term up, walking it or checking the sorts
     of a parent does not recompute them; so are the values `per_term` and `memo`
@@ -117,7 +117,7 @@ class Term(metaclass=_Interned):
 
 def shape(term: Term) -> tuple[object, ...]:
     """`term`'s class and field values, each subterm replaced by `None`: equal for two
-    terms that differ only in their children (docs/uexpr.md §1)."""
+    terms that differ only in their children (design/uexpr.md §1)."""
     return (type(term), *(_value_key(_without_terms(v)) for v in _field_values(term)))
 
 

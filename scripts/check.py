@@ -1,8 +1,8 @@
-"""The check of the probes against the run (docs/coverage.md §4, P9-2): for each query
+"""The check of the probes against the run (design/coverage.md §4, P9-2): for each query
 of a dataset, its suite generated under the system's moment, each database of it
 loaded into the dataset's system, and each branch's probe there compared with whether
 one run of the query on the evaluator covers the branch (`covered`). A disagreement is
-`generate`'s where the context differs from the run (docs/generate.md §4.2); where the
+`generate`'s where the context differs from the run (design/generate.md §4.2); where the
 probe differs from its context's value on the evaluator, it is the order's where the
 context reads a `LIMIT` or a tie-break, which the system takes in its scan order and the
 evaluator in `τ`, the moment's where it reads `now`, and the printer's otherwise.
@@ -151,7 +151,7 @@ def _answers(
 
 
 def _true(rows: list[tuple[object, ...]]) -> bool:
-    """A probe's answer: its one value, never NULL (docs/coverage.md §3.2)."""
+    """A probe's answer: its one value, never NULL (design/coverage.md §3.2)."""
     ((answer,),) = rows
     if answer is None:
         raise ValueError("a probe answered NULL")

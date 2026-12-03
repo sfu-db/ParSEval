@@ -1,8 +1,8 @@
-"""`sqlite`: SQLite's reading of SQL (docs/dialects.md §4), the meanings the IR fixes
+"""`sqlite`: SQLite's reading of SQL (design/dialects.md §4), the meanings the IR fixes
 at translation: dates and times held as text, comparison affinity, Booleans as
 integers, `LIKE` ignoring case, `JULIANDAY`, `DATETIME` and `TIME`, and text read as
 a number or a moment; and its own SQL for the classes whose meaning sqlglot's trees do
-not state in it (docs/coverage.md §3.3). `SQLite` applies them where the translator
+not state in it (design/coverage.md §3.3). `SQLite` applies them where the translator
 or the printer asks its dialect; each rule is one function."""
 
 from __future__ import annotations
@@ -92,7 +92,7 @@ if TYPE_CHECKING:
 
 
 class SQLite(Dialect):
-    """SQLite's reading of SQL (docs/dialects.md §4)."""
+    """SQLite's reading of SQL (design/dialects.md §4)."""
 
     reads: ClassVar[type | None] = sqlglot_sqlite.SQLite
     like_fold: ClassVar[bool] = True
@@ -136,7 +136,7 @@ class SQLite(Dialect):
         self, term: Term, operand: Callable[[Term], exp.Expr]
     ) -> exp.Expr | None:
         """SQLite's SQL where sqlglot's tree does not state the class's meaning
-        (docs/coverage.md §3.3): text read as a number by `CAST`, which reads its
+        (design/coverage.md §3.3): text read as a number by `CAST`, which reads its
         prefix; a real truncated or rounded to an integer by `CAST` and `ROUND`;
         moments, held as ISO text, read and written by `STRFTIME` and counted apart
         by `JULIANDAY`; and the classes SQLite has no SQL for, unprobed."""
@@ -527,7 +527,7 @@ def numeral(node: exp.Expr, sort: ScalarSort) -> object | None:
     return None if found is None else read(found, sort)
 
 
-# ---- moments held as text, printed (docs/coverage.md §3.3) -----------------------------
+# ---- moments held as text, printed (design/coverage.md §3.3) -----------------------------
 
 _TRUNCATED: dict[TimeUnit, tuple[str | None, str]] = {
     TimeUnit.YEAR: ("%Y-01-01", "%Y-01-01 00:00:00"),

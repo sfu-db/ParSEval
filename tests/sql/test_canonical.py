@@ -1,4 +1,4 @@
-"""Preparation (docs/uexpr.md §9, steps 3–4: `canonical.py`): one spelling per
+"""Preparation (design/uexpr.md §9, steps 3–4: `canonical.py`): one spelling per
 construct, array literal texts read into their elements, and one name per time
 unit."""
 

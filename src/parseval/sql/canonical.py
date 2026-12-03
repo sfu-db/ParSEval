@@ -1,4 +1,4 @@
-"""Statement preparation shared by queries and DDL (docs/uexpr.md §9, steps 3–4):
+"""Statement preparation shared by queries and DDL (design/uexpr.md §9, steps 3–4):
 canonicalization, so that spellings that mean the same thing become one form and
 the translator handles each construct once, then sqlglot's type annotation."""
 
@@ -35,7 +35,7 @@ def prepare(
 ) -> E:
     """`expression`, with names already normalized, canonicalized and typed over
     the columns of `schema`: every node gets sqlglot's type for `dialect`, or the type
-    `metadata` gives it where the dialect types otherwise (docs/dialects.md §6.5),
+    `metadata` gives it where the dialect types otherwise (design/dialects.md §6.5),
     from which uninterpreted built-ins take their sorts."""
     canonical = canonicalize(expression, dialect)
     return annotate_types(

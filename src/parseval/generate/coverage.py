@@ -1,6 +1,6 @@
 """`coverage`: the branches a database covers, by one run of the evaluator that
 records every outcome it takes where its decision is reached, a sub-bag correlated
-by equalities alone read once for all its keys (docs/generate.md §4.2, §4.3); and
+by equalities alone read once for all its keys (design/generate.md §4.2, §4.3); and
 what became of each branch of a suite (§3.8)."""
 
 from __future__ import annotations

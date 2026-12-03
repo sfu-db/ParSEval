@@ -1,4 +1,4 @@
-"""`sort_of` (docs/uexpr.md §2, §9: `datatypes.py`): the sort of each dialect's
+"""`sort_of` (design/uexpr.md §2, §9: `datatypes.py`): the sort of each dialect's
 data types."""
 
 import pytest

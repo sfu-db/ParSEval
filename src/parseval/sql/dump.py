@@ -1,5 +1,5 @@
 """`dump`: a database as a script of `INSERT` statements in its schema's dialect
-(docs/generate.md §9), written by sqlglot: tables in foreign-key order, and the rows of a
+(design/generate.md §9), written by sqlglot: tables in foreign-key order, and the rows of a
 self-referencing table parents first, so a system that checks foreign keys accepts
 each row as it arrives."""
 

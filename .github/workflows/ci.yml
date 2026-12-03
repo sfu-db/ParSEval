@@ -52,7 +52,7 @@ jobs:
           enable-cache: true
       - run: uv sync
       # Service containers take no server flags: drop ONLY_FULL_GROUP_BY as LeetCode's
-      # MySQL runs (docs/dialects.md §6).
+      # MySQL runs (design/dialects.md §6).
       - name: MySQL sql_mode
         run: >-
           mysql -h 127.0.0.1 -uroot -pmysql -e "SET GLOBAL sql_mode =

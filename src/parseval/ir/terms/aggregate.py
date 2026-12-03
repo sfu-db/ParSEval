@@ -1,4 +1,4 @@
-"""Aggregates over a bag of values (docs/uexpr.md §4.5, §5.2).
+"""Aggregates over a bag of values (design/uexpr.md §4.5, §5.2).
 
 Each class has SQL's semantics: NULL elements are skipped; an empty (or all-NULL)
 bag gives NULL, except `Count`, which gives 0.
@@ -25,7 +25,7 @@ from parseval.ir.terms.base import SortError, Term, computed_sort, expect_bag
 @dataclass(frozen=True, slots=True, eq=False)
 class Aggregate(Term):
     """Abstract: an aggregate over `bag : FnSort(element, U)`. Its sort is
-    `result_sort(element)`, a rule of the class (docs/uexpr.md §4.5)."""
+    `result_sort(element)`, a rule of the class (design/uexpr.md §4.5)."""
 
     bag: Term
 

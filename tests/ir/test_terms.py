@@ -1,4 +1,4 @@
-"""The term catalogue (docs/uexpr.md §4): each class's sort, equality, children
+"""The term catalogue (design/uexpr.md §4): each class's sort, equality, children
 and rebuild; the sorts operands meet at; constants and casts; and the errors the
 constructors raise for ill-sorted or invalid fields."""
 

@@ -1,4 +1,4 @@
-"""The cardinality abstraction of a target's context (docs/generate.md §6.6, §11):
+"""The cardinality abstraction of a target's context (design/generate.md §6.6, §11):
 targets infeasible by construction are refuted before any proposal, over a nullable
 key too; a target a database covers is never refuted, neither among the shared
 schema's queries on random databases nor in the cases random databases rarely
@@ -134,7 +134,7 @@ def test_text_enters_the_abstraction_by_equality_alone(sql: str, refuted: bool) 
     """Two equalities of a text with different constants are refuted; two orders or
     two patterns no text meets are not: each is an uninterpreted function of its
     operands, which states less than the order, so the abstraction stays sound and
-    out of the string theory, and the search decides them (docs/generate.md §6.6)."""
+    out of the string theory, and the search decides them (design/generate.md §6.6)."""
     decisions = _decisions(sql, TEXTS)
     assert decisions.productive is not None
     assert _refuted(decisions, decisions.productive, TEXTS) is refuted
@@ -152,7 +152,7 @@ def test_an_unknown_is_a_function_of_the_cells_its_normal_form_reads() -> None:
     """A correlated `SUM` read where its bag normalizes to read no outer cell, and
     where it reads one: one function, named by the normal form, of the cells that
     form reads, the same at every read; not of every cell abstracted before
-    normalizing, which gave one name two arities (docs/generate.md §6.6)."""
+    normalizing, which gave one name two arities (design/generate.md §6.6)."""
     sql = (
         "WITH c AS (SELECT p.player_id, (SELECT SUM(IF(wimbledon = p.player_id, 1, 0)"
         " + IF(fr_open = p.player_id, 1, 0)) FROM championships) AS n FROM players p)"
@@ -265,7 +265,7 @@ QUERIES = [
 
 
 # An aggregate's NULL element, the outcome `x IS NULL` of the bag's `[NOT x IS NULL]`,
-# which SPNF once copied beside the squash under the bag (docs/normalize.md §5).
+# which SPNF once copied beside the squash under the bag (design/normalize.md §5).
 NULL_ELEMENTS = [
     "SELECT b, COUNT(DISTINCT c), MIN(c), MAX(c) FROM s GROUP BY b",
     "SELECT a, (SELECT MAX(c) FROM s WHERE s.b = r.b) FROM r",

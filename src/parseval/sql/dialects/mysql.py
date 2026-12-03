@@ -1,8 +1,8 @@
-"""`mysql`: MySQL's reading of SQL (docs/dialects.md §6), the meanings it gives where
+"""`mysql`: MySQL's reading of SQL (design/dialects.md §6), the meanings it gives where
 the dialects differ: Booleans as integers, text read as a double, dates read from
 text and as numbers, decimals held and shown at MySQL's precision, `SUBSTRING`'s
 positions; and its own SQL for the classes whose meaning sqlglot's trees do not state
-in it (docs/coverage.md §3.3). `MySQL` applies them where the translator or the
+in it (design/coverage.md §3.3). `MySQL` applies them where the translator or the
 printer asks its dialect; each rule is one function."""
 
 from __future__ import annotations
@@ -286,7 +286,7 @@ def _held(node: exp.Expr, term: Term) -> Term:
 
 
 class MySQL(Dialect):
-    """MySQL's reading of SQL (docs/dialects.md §6): the base's, with the meanings
+    """MySQL's reading of SQL (design/dialects.md §6): the base's, with the meanings
     MySQL gives where the dialects differ."""
 
     reads: ClassVar[type | None] = sqlglot_mysql.MySQL
@@ -312,7 +312,7 @@ class MySQL(Dialect):
         self, term: Term, operand: Callable[[Term], exp.Expr]
     ) -> exp.Expr | None:
         """MySQL's SQL where sqlglot's tree does not state the class's meaning
-        (docs/coverage.md §3.3): a quotient of integers by `DIV`, as its `/` divides
+        (design/coverage.md §3.3): a quotient of integers by `DIV`, as its `/` divides
         them exactly; text read as a number by its prefix, as its `CAST` reads it;
         the day of the week from Sunday as `0` and the day of the year by their
         functions, as its `EXTRACT` has neither."""

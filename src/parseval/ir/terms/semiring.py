@@ -1,4 +1,4 @@
-"""U-semiring terms, sort `U` (docs/uexpr.md §4.4)."""
+"""U-semiring terms, sort `U` (design/uexpr.md §4.4)."""
 
 from __future__ import annotations
 

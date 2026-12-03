@@ -1,4 +1,4 @@
-"""`propagation`: the CSP's search (docs/generate.md §7.3): a value space per cell,
+"""`propagation`: the CSP's search (design/generate.md §7.3): a value space per cell,
 narrowed by atoms, branching on the disjunction with the fewest options; an
 assignment is checked by the reference evaluator, so the CSP never claims values it
 has not checked, and its *infeasible* is exact, as the rewriting is."""

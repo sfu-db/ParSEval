@@ -1,4 +1,4 @@
-"""`coverage` (docs/coverage.md §2): on a database as it is, each branch's probe answers
+"""`coverage` (design/coverage.md §2): on a database as it is, each branch's probe answers
 as the run does (§4), here on a SQLite file; a branch with no probe is counted
 unprobed; and the database is read, never written."""
 
@@ -49,7 +49,7 @@ def _file(directory: str, database: Database) -> str:
 @pytest.mark.parametrize("sql", QUERIES, ids=QUERIES)
 def test_each_probe_answers_as_the_run_covers_the_branch(sql: str) -> None:
     """Each branch is covered on the file exactly where one run of the query on the
-    same rows takes it (docs/generate.md §4.2)."""
+    same rows takes it (design/generate.md §4.2)."""
     query = translate(sql, SCHEMA)
     facts = Facts(SCHEMA)
     taken = covered(Decisions(spnf(query, facts), facts), ROWS, parameters(SCHEMA))
@@ -62,7 +62,7 @@ def test_each_probe_answers_as_the_run_covers_the_branch(sql: str) -> None:
 
 
 def test_a_branch_with_no_sql_is_counted_unprobed() -> None:
-    """`ROW_NUMBER` numbers rows by copy ranges no SQL binds (docs/coverage.md §3.4)."""
+    """`ROW_NUMBER` numbers rows by copy ranges no SQL binds (design/coverage.md §3.4)."""
     sql = "SELECT a FROM (SELECT a, ROW_NUMBER() OVER (ORDER BY b) AS n FROM r) q"
     with tempfile.TemporaryDirectory() as directory:
         found = coverage(sql + " WHERE n <= 2", DDL, "sqlite", _file(directory, ROWS))

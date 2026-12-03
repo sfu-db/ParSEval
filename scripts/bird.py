@@ -2,7 +2,7 @@
 (`dev.json`) and the query DAIL-SQL predicted for it (`dail.txt`, one per line, in
 the questions' order), over eleven SQLite databases whose DDL is in
 `dev_schema.json`. The pairs carry no label: given SQLite's connection, `disprove`
-decides a counterexample by running both queries on it there (docs/api.md §5).
+decides a counterexample by running both queries on it there (design/api.md §5).
 `suites.py` reads its queries.
 
     uv run python scripts/bird.py disprove [--limit 0] [--workers 4] [--seconds 30]

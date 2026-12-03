@@ -1,5 +1,5 @@
-"""parseval: find a database that tells two SQL queries apart (docs/uexpr.md). Its
-public API is `parseval.main`'s (docs/api.md), re-exported here and loaded on first
+"""parseval: find a database that tells two SQL queries apart (design/uexpr.md). Its
+public API is `parseval.main`'s (design/api.md), re-exported here and loaded on first
 use, so importing a part of the package does not load the whole engine."""
 
 from __future__ import annotations

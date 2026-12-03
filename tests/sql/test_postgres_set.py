@@ -3,7 +3,7 @@
 Each row pairs a benchmark query (DSB, TPC-DS, TPC-H, JOB, Stack Overflow) with
 an LLM rewrite, labelled `equiv` when both returned the same result on
 PostgreSQL 16. The labels are not trusted, so these tests check what translation
-alone can (docs/uexpr.md §9): the DDL keeps every key, and every query translates
+alone can (design/uexpr.md §9): the DDL keeps every key, and every query translates
 into a term with one column per SELECT item (a query that does not fails with its
 error, e.g. the feature of an `UnsupportedError`).
 """

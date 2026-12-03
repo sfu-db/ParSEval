@@ -1,4 +1,4 @@
-"""The database system (docs/api.md §5): a run in SQLite, and in PostgreSQL and MySQL
+"""The database system (design/api.md §5): a run in SQLite, and in PostgreSQL and MySQL
 where a server is named (`PARSEVAL_POSTGRES`, `PARSEVAL_MYSQL`), gives the rows the
 evaluator gives on the database it loads, raises `Rejected` for a statement the
 system rejects and nothing else, and leaves nothing behind for the next run."""
@@ -69,7 +69,7 @@ def test_a_statement_the_system_rejects_raises_rejected(dialect: str, url: str) 
 @pytest.mark.parametrize(("dialect", "url"), SYSTEMS[1:])
 def test_a_lost_connection_is_no_rejection(dialect: str, url: str) -> None:
     """A driver's failure is no answer about the queries: it propagates, as no
-    `Rejected` (docs/api.md §5)."""
+    `Rejected` (design/api.md §5)."""
     with DatabaseManager(url, DDL, read_schema(DDL, dialect)) as system:
         pass
     with pytest.raises(Exception) as raised:

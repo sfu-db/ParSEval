@@ -1,4 +1,4 @@
-"""`proving`: the proving encoding of conditions (docs/generate.md §2, §7.5), which
+"""`proving`: the proving encoding of conditions (design/generate.md §2, §7.5), which
 `generate`'s feasibility refutes with (§6.6): the shared encoding
 of the IR's logic, `LIKE` with a constant pattern, and every other operator an
 uninterpreted function of its arguments, since what holds for every function holds

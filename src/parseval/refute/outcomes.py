@@ -1,5 +1,5 @@
-"""`outcomes`: the queries' outcomes on a database (docs/refute.md §1, §4) under
-`generate`'s parameters (docs/generate.md §1), the points of uninterpreted functions
+"""`outcomes`: the queries' outcomes on a database (design/refute.md §1, §4) under
+`generate`'s parameters (design/generate.md §1), the points of uninterpreted functions
 read, and whether τ decides them; a database on which a query fails is no
 counterexample. Outcomes and a system's rows compare by one rule (`compared`)."""
 

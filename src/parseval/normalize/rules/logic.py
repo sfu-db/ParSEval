@@ -1,6 +1,6 @@
 """`logic.*`: double negation, negated comparisons, De Morgan, the units of the
 Kleene connectives, `Case` with constant conditions, and comparisons and arithmetic
-on NULL (docs/normalize.md §3.2). All hold in three-valued logic."""
+on NULL (design/normalize.md §3.2). All hold in three-valued logic."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ OR_TRUE = Rule(
 
 def _de_morgan(term: Term, facts: Facts) -> Iterator[Term]:
     """`¬(a ∧ b ∧ …)` → `¬a ∨ ¬b ∨ …` and `¬(a ∨ b ∨ …)` → `¬a ∧ ¬b ∧ …`, all
-    arguments at once (docs/normalize.md §3.2)."""
+    arguments at once (design/normalize.md §3.2)."""
     if isinstance(term, Not3) and isinstance(term.arg, (And3, Or3)):
         dual = Or3 if isinstance(term.arg, And3) else And3
         yield from one(dual(tuple(Not3(a) for a in term.arg.args)), facts)
@@ -75,7 +75,7 @@ def _de_morgan(term: Term, facts: Facts) -> Iterator[Term]:
 
 def _case(term: Term, facts: Facts) -> Iterator[Term]:
     """Branches whose condition is a constant: FALSE or NULL are never taken; the
-    first TRUE one is taken, and nothing after it is evaluated (docs/normalize.md
+    first TRUE one is taken, and nothing after it is evaluated (design/normalize.md
     §3.2)."""
     if not isinstance(term, Case):
         return
@@ -97,7 +97,7 @@ def _case(term: Term, facts: Facts) -> Iterator[Term]:
 
 def _not_case(term: Term, facts: Facts) -> Iterator[Term]:
     """`NOT CASE WHEN c THEN v … ELSE d END` → `CASE WHEN c THEN NOT v … ELSE NOT d
-    END`: the same conditions and the same value are evaluated (docs/normalize.md
+    END`: the same conditions and the same value are evaluated (design/normalize.md
     §3.2)."""
     if isinstance(term, Not3) and isinstance(term.arg, Case):
         case = term.arg
@@ -107,7 +107,7 @@ def _not_case(term: Term, facts: Facts) -> Iterator[Term]:
 
 def _strict(term: Term, facts: Facts) -> Iterator[Term]:
     """A comparison or arithmetic with a NULL operand → NULL: each is NULL wherever
-    an operand is (docs/uexpr.md §5.1)."""
+    an operand is (design/uexpr.md §5.1)."""
     match term:
         case Compare3(left=a, right=b) if isinstance(a, Null) or isinstance(b, Null):
             yield from one(Null(BOOL), facts)
@@ -120,7 +120,7 @@ def _strict(term: Term, facts: Facts) -> Iterator[Term]:
 
 
 def _same_null(term: Term, facts: Facts) -> Iterator[Term]:
-    """`a ≡ NULL` → `IsNull(a)`: the meaning of `≡` at NULL (docs/normalize.md
+    """`a ≡ NULL` → `IsNull(a)`: the meaning of `≡` at NULL (design/normalize.md
     §3.2)."""
     match term:
         case NullSafeEQ(left=a, right=Null()) | NullSafeEQ(left=Null(), right=a):

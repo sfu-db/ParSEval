@@ -1,4 +1,4 @@
-"""Temporal operations (docs/uexpr.md §4.7, §5.7)."""
+"""Temporal operations (design/uexpr.md §4.7, §5.7)."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 """Implicit promotion, common sorts, and casts folded on constants
-(docs/uexpr.md §5.6, §9: `coercion.py`)."""
+(design/uexpr.md §5.6, §9: `coercion.py`)."""
 
 from datetime import date, datetime
 from fractions import Fraction
@@ -52,7 +52,7 @@ def test_promote_gives_the_common_sort_of_two_sorts(
 def test_sorts_without_an_implicit_conversion_are_unsupported(
     left: ScalarSort, right: ScalarSort
 ) -> None:
-    """SQLite and MySQL convert between them; the IR's sorts do not (docs/uexpr.md
+    """SQLite and MySQL convert between them; the IR's sorts do not (design/uexpr.md
     §9)."""
     with pytest.raises(UnsupportedError) as raised:
         promote(left, right)
@@ -67,7 +67,7 @@ def test_unify_casts_the_operand_of_the_narrower_sort() -> None:
 
 
 def test_cast_folds_constants_and_null() -> None:
-    """By the evaluator's casts, the only ones (docs/uexpr.md §5.6)."""
+    """By the evaluator's casts, the only ones (design/uexpr.md §5.6)."""
     assert cast(Const(1, INT), MONEY) == Const(Fraction(1), MONEY)
     assert cast(Const(Fraction(5, 2), DECIMAL), INT) == Const(3, INT)
     assert cast(Const("2024-01-31", STRING), DATE) == Const(date(2024, 1, 31), DATE)

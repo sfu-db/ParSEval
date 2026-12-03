@@ -2,6 +2,8 @@
 
 ParSEval generates minimal test database instances that exercise all execution branches of a SQL query's logical plan. It uses branch-coverage-driven symbolic reasoning, speculative data generation, and SMT solving (Z3) to produce databases that make queries return non-empty, distinguishing results.
 
+Documentation: https://sfu-db.github.io/ParSEval/
+
 ## Quick start
 
 ```bash

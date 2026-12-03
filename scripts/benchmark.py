@@ -1,4 +1,4 @@
-"""What the benchmarks share (docs/api.md): one call in a process of its own, stopped
+"""What the benchmarks share (design/api.md): one call in a process of its own, stopped
 after a time limit (`limited`), so that one query that does not end holds up no
 other; and a dataset's command line (`command_line`): `disprove` over its pairs, each
 pair's verdict and seconds written as it ends, then the count of each verdict, and
@@ -128,7 +128,7 @@ def _disproved(pair: Pair, connection: str | None) -> Record:
 
 
 def _verdict(record: Record) -> str:
-    """A pair's verdict (docs/api.md §3); TIMEOUT or ERROR where its process gave
+    """A pair's verdict (design/api.md §3); TIMEOUT or ERROR where its process gave
     none (`limited`)."""
     if "verdict" not in record:
         return str(record["result"]).upper()

@@ -1,4 +1,4 @@
-"""The schema on rows (docs/generate.md §8.2): `valid` rejects a database that breaks
+"""The schema on rows (design/generate.md §8.2): `valid` rejects a database that breaks
 NOT NULL, a key or a foreign key, or holds a row with a key twice, and accepts a
 foreign key with a NULL (MATCH SIMPLE) and a row without a key twice (§6.5)."""
 

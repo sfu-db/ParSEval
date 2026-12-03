@@ -1,4 +1,4 @@
-"""`generation`: one query's suite, a database at a time (docs/generate.md §2, §5):
+"""`generation`: one query's suite, a database at a time (design/generate.md §2, §5):
 the decisions of its SPNF and the empty database, then each target in order, its
 feasibility decided by the cardinality abstraction before its first proposal (§6.6),
 proposed on the current database by one procedure (§6), and kept when one run shows

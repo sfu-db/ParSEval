@@ -1,5 +1,5 @@
 """`solution`: values for a branch's requirements, component by component
-(docs/generate.md §7.2–§7.5): the components the current values do not meet, each
+(design/generate.md §7.2–§7.5): the components the current values do not meet, each
 by the CSP when it lies in its fragment, else, or when the CSP proves nothing, by
 the solver in `generate`'s encoding."""
 
@@ -38,7 +38,7 @@ from parseval.solver.encode import components, name, variables
 @dataclass(frozen=True, slots=True)
 class Blocked:
     """No values satisfy a component as encoded: a fact about the cells the search
-    had, never a proof about the target (docs/generate.md §3.8, §6.6); `core`, the
+    had, never a proof about the target (design/generate.md §3.8, §6.6); `core`, the
     assumptions an unsatisfiable core holds, none where the component is blocked
     without them."""
 
@@ -48,7 +48,7 @@ class Blocked:
 @dataclass(frozen=True, slots=True)
 class Unfit:
     """A model with a value no literal of its column holds: the encoding's domains
-    did not foresee it (docs/generate.md §3.8, §7.4)."""
+    did not foresee it (design/generate.md §3.8, §7.4)."""
 
 
 Outcome = dict[Term, Value] | Blocked | Undecided | Unfit  # one component's answer
@@ -117,7 +117,7 @@ def solve_components(
 
 
 class Encodings:
-    """One search's terms (docs/generate.md §7.4): one solver from the factory, one
+    """One search's terms (design/generate.md §7.4): one solver from the factory, one
     Z3 context, and an encoder for each set of cells it solves with concrete, so a
     term its rounds share is built once; each question is a solver of its own in
     that context. One search's state, or one proposal's by rows."""
@@ -150,7 +150,7 @@ def solve(
 ) -> Outcome:
     """Values for the cells of one component over `database`, a database of
     `schema`, or why there are none, in two stages
-    (docs/generate.md §7.4): first with each cell concrete that no requirement asks to
+    (design/generate.md §7.4): first with each cell concrete that no requirement asks to
     be NULL; when that is blocked, again with every cell nullable but those
     `never_null`, and that answer stands. Each stage solves by the CSP when the
     component lies in its fragment, trying the values `hints` gives a cell first,

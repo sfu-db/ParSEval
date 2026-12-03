@@ -1,5 +1,5 @@
 """`squash.*`, `unot.*`, `umin.*` and `umonus.*`: the laws of the sum-product normal
-form (docs/normalize.md §3.3)."""
+form (design/normalize.md §3.3)."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def _absorb(term: Term, facts: Facts) -> Iterator[Term]:
     """`‖… ‖e‖ …‖` → `‖… e …‖` for squashes in positive positions: Σ bodies,
     factors and summands; and so under `UNot`, `1 ∸ ‖·‖`, which reads only the
     support. `‖Σ_x ‖e‖·f‖ = ‖Σ_x e·f‖`: both are 1 exactly when some `x` makes `e`
-    and `f` positive (docs/laws.md §3 support absorption; docs/normalize.md §3.3)."""
+    and `f` positive (design/laws.md §3 support absorption; design/normalize.md §3.3)."""
     match term:
         case Squash(arg=arg) | UNot(arg=arg):
             stripped = _strip(arg)
@@ -86,10 +86,10 @@ def _strip(term: Term) -> Term:
 
 def _unique(term: Term, facts: Facts) -> Iterator[Term]:
     """`‖Σ_x Σ_y… A(x)·S(x, y…)‖` → `Σ_x A(x)·‖Σ_y… S(x, y…)‖` when `Σ_x A(x) ≤ 1`:
-    at most one `x` makes `A` positive, and `A` is at most 1 there (docs/laws.md §3,
+    at most one `x` makes `A` positive, and `A` is at most 1 there (design/laws.md §3,
     a squash over at most one value). `A` are the factors that read `x` and no other
     of the Σs (`binders_apart`); a factor that reads none of them stays under the
-    squash, where the context copied into a sub-bag stands (docs/normalize.md §3.3).
+    squash, where the context copied into a sub-bag stands (design/normalize.md §3.3).
     Decided at the squash, whose Σs hold the whole scope of `x`."""
     if not isinstance(term, Squash):
         return
@@ -104,8 +104,8 @@ def _unique(term: Term, facts: Facts) -> Iterator[Term]:
 
 
 def _unot_nat(term: Term, facts: Facts) -> Iterator[Term]:
-    """`UNot(0)` → 1 and `UNot(n)` → 0 for `n > 0`: `UNot` is `1 ∸ ‖·‖` (docs/laws.md
-    B4; docs/normalize.md §3.3)."""
+    """`UNot(0)` → 1 and `UNot(n)` → 0 for `n > 0`: `UNot` is `1 ∸ ‖·‖` (design/laws.md
+    B4; design/normalize.md §3.3)."""
     if isinstance(term, UNot) and isinstance(term.arg, Nat):
         yield from one(Nat(1 if term.arg.value == 0 else 0), facts)
 
@@ -114,7 +114,7 @@ def _unot_indicator(term: Term, facts: Facts) -> Iterator[Term]:
     """`UNot([b₁]·…·[bₙ])` → `[¬b ∨ IsNull(b)]` for `b = b₁ ∧ … ∧ bₙ`, "`b` is not
     TRUE", and `[¬b]` where `b` is never NULL: `UNot([b]) = [¬b] + [b IS UNKNOWN]`
     by Kleene's trichotomy. A sub-bag without Σs or generators is a condition
-    (docs/laws.md §1; docs/normalize.md §3.3)."""
+    (design/laws.md §1; design/normalize.md §3.3)."""
     if not isinstance(term, UNot):
         return
     found = factors(term.arg)

@@ -1,4 +1,4 @@
-"""`rows`: a target's input rows on a database (docs/generate.md §6.5, §8.2, §7.1):
+"""`rows`: a target's input rows on a database (design/generate.md §6.5, §8.2, §7.1):
 groups of rows, each with one multiplicity, an input, the classes a group's copies
 vary in, the atoms each row was made for, the inputs' current values, the conditions
 the schema puts on the cells the run reads against the fixed rows and between input

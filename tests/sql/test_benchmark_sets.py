@@ -2,7 +2,7 @@
 (`scripts/bird.py`), one case for each problem or database.
 
 The queries are answers and predictions, many wrong, so these tests check what
-translation alone can (docs/uexpr.md §9): each query translates, or fails with a
+translation alone can (design/uexpr.md §9): each query translates, or fails with a
 `QueryError`, not a query of its schema, or an `UnsupportedError` naming its
 feature; never with another exception.
 """

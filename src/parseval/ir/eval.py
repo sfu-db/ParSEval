@@ -1,7 +1,7 @@
-"""The reference evaluator (docs/normalize.md §6).
+"""The reference evaluator (design/normalize.md §6).
 
-It evaluates a closed query term on a finite database, following docs/uexpr.md §5,
-relationally over the bounded variables of docs/normalize.md §4.3. It is slow and
+It evaluates a closed query term on a finite database, following design/uexpr.md §5,
+relationally over the bounded variables of design/normalize.md §4.3. It is slow and
 simple: the oracle for the rules' tests and the core of the counterexample search.
 """
 
@@ -130,14 +130,14 @@ Value = Any
 Row = tuple[Value, ...]
 Bag = dict[Value, int]  # positive multiplicities only
 # A multiplicity: a natural; in the symbolic domain, a subclass of the evaluator, also
-# a count over conditions (docs/generate.md §4.1). Dynamic like a value, so `Any`.
+# a count over conditions (design/generate.md §4.1). Dynamic like a value, so `Any`.
 Multiplicity = Any
 Database = Mapping[tuple[str, ...], Mapping[Row, int]]  # table path → bag of rows
 Interpretation = Callable[[UninterpretedFunc, tuple[Value, ...]], Value]
 
 
 class _Undefined(Exception):
-    """A partial operation fails here: SQL would raise an error (docs/uexpr.md §5.4)."""
+    """A partial operation fails here: SQL would raise an error (design/uexpr.md §5.4)."""
 
 
 class ReadsParameter(Exception):
@@ -145,17 +145,17 @@ class ReadsParameter(Exception):
 
 
 # The prefix of the name of the function a failing partial operation reads, at its
-# arguments (docs/normalize.md §6).
+# arguments (design/normalize.md §6).
 FAILING = "undefined:"
 
 
 @dataclass(frozen=True)
 class Params:
-    """The universally quantified parameters (docs/uexpr.md §5.3, §5.4, §5.7, §5.9):
+    """The universally quantified parameters (design/uexpr.md §5.3, §5.4, §5.7, §5.9):
     the tie-breaker τ as a sort key on rows (distinct rows must get distinct keys),
     the statement time `Now()`, the session time zone ζ, and the interpretation of
     the uninterpreted functions and of the partial operations where they fail,
-    which are named `undefined:<operator>` (docs/normalize.md §6)."""
+    which are named `undefined:<operator>` (design/normalize.md §6)."""
 
     tiebreak: Callable[[Row], Any]
     now: datetime
@@ -168,7 +168,7 @@ Env = tuple[Value, ...]  # values of the enclosing binders, outermost first
 
 @dataclass(frozen=True, slots=True)
 class Ties:
-    """Where τ decides an outcome (docs/normalize.md §6). `cut`: a LIMIT window starts
+    """Where τ decides an outcome (design/normalize.md §6). `cut`: a LIMIT window starts
     or stops inside a group of rows tied on every key that holds two different
     visible rows, or a `TieBreak` compares two different rows, anywhere in the term.
     `order`: the outcome is a list showing two different rows of one such group."""
@@ -178,7 +178,7 @@ class Ties:
 
 
 def evaluate(term: Term, db: Database, params: Params) -> Bag | tuple[Row, ...]:
-    """The outcome of the closed query `term` (docs/uexpr.md §6): a bag, or a list of
+    """The outcome of the closed query `term` (design/uexpr.md §6): a bag, or a list of
     rows for an ordered query."""
     return tied_outcome(term, db, params)[0]
 
@@ -187,7 +187,7 @@ def tied_outcome(
     term: Term, db: Database, params: Params
 ) -> tuple[Bag | tuple[Row, ...], Ties]:
     """The outcome of the closed query `term` (`evaluate`) and where τ decides it
-    (docs/normalize.md §6)."""
+    (design/normalize.md §6)."""
     evaluator = Evaluator(db, params)
     if ordered(term):
         rows, groups = evaluator.ranked(term, ())
@@ -217,7 +217,7 @@ def bag_of(term: Term, db: Database, params: Params, env: Env = ()) -> Bag:
 def operation(term: Term, values: tuple[Value, ...], params: Params | None) -> Value:
     """The value of the operator at the root of the scalar `term` from the values of
     its children, as evaluation computes it (`Evaluator.step`): what one operation
-    computes, for a caller that evaluates the children itself (docs/generate.md §6.5).
+    computes, for a caller that evaluates the children itself (design/generate.md §6.5).
     Without `params`, raises `ReadsParameter` if the operator reads τ, ζ or the
     interpretation."""
     return Evaluator({}, params).step(term, values)
@@ -227,7 +227,7 @@ def folded(term: Term) -> Term | None:
     """The constant a closed scalar `term` evaluates to; None when evaluating it reads
     a parameter (τ, `Now()`, ζ, an uninterpreted function, or a partial operation
     where it fails), or when no literal of its sort holds the value: an infinite
-    float, or a quotient of decimals with infinitely many digits (docs/normalize.md
+    float, or a quotient of decimals with infinitely many digits (design/normalize.md
     §3.2)."""
     sort = term.sort
     assert isinstance(sort, ScalarSort)
@@ -270,12 +270,12 @@ def _cuts(rows: tuple[Row, ...], groups: tuple[int, ...], at: int) -> bool:
 
 
 class Evaluator:
-    """Relational evaluation (docs/normalize.md §6): `rows` computes the rows of a U
+    """Relational evaluation (design/normalize.md §6): `rows` computes the rows of a U
     term over the variables it binds; `u` and `value` evaluate at one point; `near`
     gives a product's assignments with one factor allowed to fail, for the run that
-    measures coverage (docs/generate.md §4). Its bags, rows and indexes serve every
+    measures coverage (design/generate.md §4). Its bags, rows and indexes serve every
     term evaluated on one database. It is the concrete domain; `generate`'s symbolic
-    domain is a subclass that overrides where its values differ (docs/generate.md
+    domain is a subclass that overrides where its values differ (design/generate.md
     §4.1)."""
 
     def __init__(self, db: Database, params: Params | None) -> None:
@@ -300,7 +300,7 @@ class Evaluator:
     def _undefined(self, term: Term, env: Env, part: str = "") -> Value:
         """The value of a partial operation where it fails: the interpretation's
         value of `undefined:<operator>` at its arguments, with its sort and its
-        settings as options (docs/uexpr.md §5.4)."""
+        settings as options (design/uexpr.md §5.4)."""
         values = tuple(self._argument(arg, env) for arg in term.children)
         return self._undefined_at(term, values, part)
 
@@ -424,7 +424,7 @@ class Evaluator:
         assert isinstance(key.key, Lam)
         return self.value(key.key.body, (*env, row))
 
-    # ---- rows of U terms (docs/normalize.md §4.1, §6) ----
+    # ---- rows of U terms (design/normalize.md §4.1, §6) ----
 
     def rows(self, term: Term, env: Env, wanted: Levels) -> dict[Row, Multiplicity]:
         """The rows of the U term `term` over the variables at `wanted`, which it binds
@@ -445,7 +445,7 @@ class Evaluator:
     ) -> dict[Row, Multiplicity]:
         match term:
             case Nat(value=0):
-                return {}  # 0 generates nothing (docs/normalize.md §4.3)
+                return {}  # 0 generates nothing (design/normalize.md §4.3)
             case UAdd(args=args):
                 total: dict[Row, Multiplicity] = {}
                 for arg in args:
@@ -510,7 +510,7 @@ class Evaluator:
     def _product_rows(
         self, product: UMul, env: Env, wanted: Levels
     ) -> dict[Row, Multiplicity]:
-        """The rows of a product over the variables at `wanted` (docs/normalize.md
+        """The rows of a product over the variables at `wanted` (design/normalize.md
         §6): every assignment the join gives, with its value."""
         return {
             tuple(a[v] for v in wanted): count
@@ -521,7 +521,7 @@ class Evaluator:
         self, product: UMul, env: Env, wanted: Levels
     ) -> Iterator[tuple[dict[int, Value], Multiplicity]]:
         """The assignments of the variables at `wanted` where the product of `args`
-        is positive, with its value, one at a time (docs/normalize.md §6): a join of
+        is positive, with its value, one at a time (design/normalize.md §6): a join of
         the factors that bind the variables, each reading only variables already
         bound, with every other factor applied as soon as the variables it reads are
         bound. The join runs depth first, so a caller that needs one assignment stops
@@ -577,7 +577,7 @@ class Evaluator:
         """Each assignment of the `binders` variables `product` binds past `env`
         where every factor of `product` is positive but at most one of `tolerated`,
         as the env it makes, with that factor, None where none fails
-        (docs/generate.md §4.2). A join along the product's plan in which a tolerated
+        (design/generate.md §4.2). A join along the product's plan in which a tolerated
         factor filters without pruning, and never probes, so the rows it would
         remove are reached."""
         args = product.args if isinstance(product, UMul) else (product,)
@@ -636,7 +636,7 @@ class Evaluator:
 
     def exists(self, term: Term, env: Env, wanted: Levels = ()) -> bool:
         """Whether the U term `term` is positive at some assignment of the variables at
-        `wanted`: the join stops at the first one it finds (docs/normalize.md §6)."""
+        `wanted`: the join stops at the first one it finds (design/normalize.md §6)."""
         key = (*self.key(term, closed(env, wanted)), wanted)
         found = self._exists.get(key)
         if found is None:
@@ -771,7 +771,7 @@ class Evaluator:
                 try:
                     return self._cast(values[0], arg.sort, sort)
                 except _Undefined:
-                    # A failed CAST has no defined value (docs/uexpr.md §5.4);
+                    # A failed CAST has no defined value (design/uexpr.md §5.4);
                     # a failed TRY_CAST is NULL.
                     return (
                         self._undefined_at(term, values)
@@ -886,7 +886,7 @@ class Evaluator:
             return self.value(arg, env)
         return tuple(sorted(self.bag(arg, env).items(), key=repr))
 
-    # ---- casts (docs/uexpr.md §5.6) ----
+    # ---- casts (design/uexpr.md §5.6) ----
 
     def _cast(self, value: Value, source: Sort, target: Sort) -> Value:
         if value is None:
@@ -957,7 +957,7 @@ class Evaluator:
                 return local.replace(tzinfo=self.params.zone).astimezone(UTC)
         return found
 
-    # ---- temporal (docs/uexpr.md §5.7) ----
+    # ---- temporal (design/uexpr.md §5.7) ----
 
     def _local(self, value: Value, sort: Sort) -> Value:
         """A `TimestampTZ` as wall-clock time in ζ; other values as they are."""
@@ -1099,7 +1099,7 @@ class _Range:
 class Probe:
     """An index lookup of a table atom's rows by `columns`, at the values of `others`,
     a known member of each column's value class; a column whose class holds a `=`
-    finds nothing at NULL, any other the rows holding NULL (docs/normalize.md §6)."""
+    finds nothing at NULL, any other the rows holding NULL (design/normalize.md §6)."""
 
     table: tuple[str, ...]
     columns: tuple[int, ...]
@@ -1140,7 +1140,7 @@ def _plan(
     the factor that binds some. The conjuncts of a `tolerated` factor, which `near`
     lets fail, are kept out of every binder and probe. It depends on which variables
     are bound, not on their values nor on a database, so it is kept on the term
-    (docs/normalize.md §6)."""
+    (design/normalize.md §6)."""
     return memo(
         product,
         (_plan, width, wanted, tolerated),
@@ -1191,7 +1191,7 @@ def _support(factor: Term) -> Term | None:
 def conjuncts(factor: Term) -> tuple[Term, ...]:
     """`[φ ∧ ψ]` as `[φ]·[ψ]`, equal under Kleene's tables: each conjunct a factor of
     its own, which filters once its variables are bound and may probe
-    (docs/normalize.md §6)."""
+    (design/normalize.md §6)."""
     match factor:
         case Indicator(cond=And3(args=args)):
             return tuple(g for a in args for g in conjuncts(Indicator(a)))
@@ -1215,7 +1215,7 @@ def _binder(
     generator, one that a pending equality ties to variables the join has bound
     (`joined`) first, then to an outer row, then to a constant (`_tie`), so the join
     looks its rows up along its equalities instead of taking a product
-    (docs/normalize.md §6). Returns the binder, the factors used, and the variables
+    (design/normalize.md §6). Returns the binder, the factors used, and the variables
     bound."""
     for v in sorted(unbound):
         index = width - 1 - v
@@ -1258,7 +1258,7 @@ def _probe(
     is known: a class of the terms the pending equalities equate, row equalities
     column by column, holding a term that reads no unbound variable, the one most tied
     to the join taken as the column's value (`_tied`); None when no column is known
-    (docs/normalize.md §6). The equalities still filter the rows found."""
+    (design/normalize.md §6). The equalities still filter the rows found."""
     match generator, gives:
         case Rel(table=table, arg=BVar() as x), (_,):
             pass
@@ -1289,7 +1289,7 @@ def _classes(factors: Sequence[Term]) -> dict[Term, tuple[tuple[Term, ...], bool
     """The value classes of the equalities among `factors`, `[a ≡ b]` and `[a = b]`, a
     row equality's columns pair by pair, closed under transitivity: each term with
     its class's members, in the order first seen, and whether the class holds a `=`,
-    under which a NULL in the class makes the product `0` (docs/normalize.md §6)."""
+    under which a NULL in the class makes the product `0` (design/normalize.md §6)."""
     parent: dict[Term, Term] = {}
     strict: set[Term] = set()
 
@@ -1325,7 +1325,7 @@ def _classes(factors: Sequence[Term]) -> dict[Term, tuple[tuple[Term, ...], bool
 def _tie(probe: Probe | None, width: int, joined: frozenset[int]) -> tuple[int, int]:
     """How a generator's rows are tied to the join so far: by the most tied of its
     looked-up values (`_tied`), `3` not looked up; then by more columns looked up
-    (docs/normalize.md §6)."""
+    (design/normalize.md §6)."""
     if probe is None:
         return 3, 0
     return min(_tied(o, width, joined) for o in probe.others), -len(probe.columns)
@@ -1420,7 +1420,7 @@ _COMPARE = {
 
 def compare(kind: type[Compare3], a: Value, b: Value) -> Value:
     """SQL comparison: UNKNOWN on NULL; row values left to right, stopping at the
-    first pair that is not equal (docs/uexpr.md §4.3)."""
+    first pair that is not equal (design/uexpr.md §4.3)."""
     op = _COMPARE[kind]
     if isinstance(a, tuple) and isinstance(b, tuple):
         if kind in (EQ3, NEQ3):
@@ -1438,7 +1438,7 @@ def compare(kind: type[Compare3], a: Value, b: Value) -> Value:
 
 
 def _and3(truths: Sequence[Value]) -> Value:
-    """Kleene AND (docs/uexpr.md §5.1): FALSE if any of `truths` is, else UNKNOWN
+    """Kleene AND (design/uexpr.md §5.1): FALSE if any of `truths` is, else UNKNOWN
     (None) if any is, else TRUE."""
     if False in truths:
         return False
@@ -1446,7 +1446,7 @@ def _and3(truths: Sequence[Value]) -> Value:
 
 
 def _or3(truths: Sequence[Value]) -> Value:
-    """Kleene OR (docs/uexpr.md §5.1): TRUE if any of `truths` is, else UNKNOWN
+    """Kleene OR (design/uexpr.md §5.1): TRUE if any of `truths` is, else UNKNOWN
     (None) if any is, else FALSE."""
     if True in truths:
         return True

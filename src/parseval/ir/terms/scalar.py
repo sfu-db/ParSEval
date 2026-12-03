@@ -1,4 +1,4 @@
-"""Scalar value terms (docs/uexpr.md §4.2, §5.6)."""
+"""Scalar value terms (design/uexpr.md §4.2, §5.6)."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ _CONST_TYPES: dict[type[ScalarSort], type] = {
 
 @dataclass(frozen=True, slots=True, eq=False)
 class Const(Term):
-    """A non-NULL literal; the value's Python type is fixed by the sort (docs/uexpr.md §2)."""
+    """A non-NULL literal; the value's Python type is fixed by the sort (design/uexpr.md §2)."""
 
     value: ConstValue
     sort: ScalarSort
@@ -161,7 +161,7 @@ class Attr(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class UninterpretedFunc(Term):
     """An operator the IR gives no meaning of its own: a deterministic function of
-    its arguments, each a value or a bag (docs/uexpr.md §5.9). `options` are the
+    its arguments, each a value or a bag (design/uexpr.md §5.9). `options` are the
     `(key, value)` settings that select which function it is, e.g.
     `("position", "LEADING")` for TRIM, or one `("order", "DESC NULLS FIRST")` per
     key of an ORDER BY inside an aggregate."""
@@ -210,7 +210,7 @@ class Case(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class Scalar(Term):
     """Scalar subquery over a bag of one-column tuples: NULL if empty, the value if
-    one row, no defined value if more (a partial operation, docs/uexpr.md §5.4)."""
+    one row, no defined value if more (a partial operation, design/uexpr.md §5.4)."""
 
     bag: Term
 
@@ -229,7 +229,7 @@ class Scalar(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class FiniteMap:
     """A constant finite map: `entries`, a dictionary from keys to values never
-    changed after it is built, and `default` at every other key (docs/uexpr.md §4.2).
+    changed after it is built, and `default` at every other key (design/uexpr.md §4.2).
     A key is a value, or a tuple of values for a key of several columns. Two maps are
     one where their entries and defaults are, so a term over a map built again from
     the same rows is the same term."""
@@ -262,7 +262,7 @@ class FiniteMap:
 @dataclass(frozen=True, slots=True, eq=False)
 class At(Term):
     """The value the constant finite map `map` holds at `key`, its default where it
-    holds none (docs/uexpr.md §4.2). `strict` says, for each column of `key` (one for
+    holds none (design/uexpr.md §4.2). `strict` says, for each column of `key` (one for
     a scalar key), whether keys meet there by `=`, so that a NULL meets none and the
     default is read, or by `≡`, so that NULL is a key."""
 
@@ -314,7 +314,7 @@ _CASTS: frozenset[tuple[type[ScalarSort], type[ScalarSort]]] = frozenset(
 
 
 def castable(source: Sort, target: ScalarSort) -> bool:
-    """Whether the IR states a cast from `source` to `target` (docs/uexpr.md §5.6)."""
+    """Whether the IR states a cast from `source` to `target` (design/uexpr.md §5.6)."""
     return same_family(source, target) or (type(source), type(target)) in _CASTS
 
 
@@ -326,8 +326,8 @@ def _expect_castable(owner: Term, arg: Term, target: ScalarSort) -> None:
 
 @dataclass(frozen=True, slots=True, eq=False)
 class Cast(Term):
-    """Conversion to `sort` (docs/uexpr.md §5.6); an invalid input has no defined value
-    (a partial operation, docs/uexpr.md §5.4)."""
+    """Conversion to `sort` (design/uexpr.md §5.6); an invalid input has no defined value
+    (a partial operation, design/uexpr.md §5.4)."""
 
     arg: Term
     sort: ScalarSort
@@ -385,7 +385,7 @@ class Mul(Arithmetic):
 @dataclass(frozen=True, slots=True, eq=False)
 class Div(Arithmetic):
     """On Int, truncates toward zero. Division by zero has no defined value (a partial
-    operation, docs/uexpr.md §5.4)."""
+    operation, design/uexpr.md §5.4)."""
 
 
 @dataclass(frozen=True, slots=True, eq=False)

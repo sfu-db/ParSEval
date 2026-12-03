@@ -1,4 +1,4 @@
-"""`instance`: the database `generate` builds in memory (docs/generate.md §6.5): the rows
+"""`instance`: the database `generate` builds in memory (design/generate.md §6.5): the rows
 of the branches covered so far, which are the evaluator's `Database`."""
 
 from __future__ import annotations

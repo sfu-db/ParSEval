@@ -1,4 +1,4 @@
-"""`integrity`: the schema on a database (docs/generate.md §8.2): NOT NULL, keys,
+"""`integrity`: the schema on a database (design/generate.md §8.2): NOT NULL, keys,
 foreign keys and CHECK constraints, and the tables in an order that puts the tables
 each references before it."""
 
@@ -30,7 +30,7 @@ def valid_rows(
 ) -> bool:
     """Whether each of `rows`, rows of `database`, meets its constraints beside the
     other rows of its table: the check of a database that met the schema before
-    `rows` were added (docs/generate.md §6.5)."""
+    `rows` were added (design/generate.md §6.5)."""
     constraints = Constraints(database, schema, params)
     return all(
         _once(schema.table(name), row, database)
@@ -42,7 +42,7 @@ def valid_rows(
 class Constraints:
     """A database's rows with their key values and the values their foreign keys may
     reference, indexed by table as they are first asked about, so that a row is
-    checked in time independent of the rows (docs/generate.md §8.2). Rows are only
+    checked in time independent of the rows (design/generate.md §8.2). Rows are only
     added. One check's state."""
 
     def __init__(self, database: Database, schema: Schema, params: Params) -> None:
@@ -116,7 +116,7 @@ class Constraints:
 
 def keyed(table: Table, row: Row) -> bool:
     """Whether `row` has a key of `table` with no NULL, so that it occurs at most
-    once (docs/generate.md §6.5)."""
+    once (design/generate.md §6.5)."""
     return any(all(row[i] is not None for i in key) for key in table.key_columns)
 
 

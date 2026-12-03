@@ -1,6 +1,6 @@
 """`beta`: applying a `Lam`, reading a column of a row constructor, comparing row
 constructors column by column, and a row as the tuple of its columns
-(docs/normalize.md §3.2; docs/laws.md B7)."""
+(design/normalize.md §3.2; design/laws.md B7)."""
 
 from __future__ import annotations
 
@@ -25,20 +25,20 @@ from parseval.normalize.rules.common import one
 
 
 def _app(term: Term, facts: Facts) -> Iterator[Term]:
-    """`App(Lam(b), a)` → `b[a]` (docs/normalize.md §3.2)."""
+    """`App(Lam(b), a)` → `b[a]` (design/normalize.md §3.2)."""
     if isinstance(term, App) and isinstance(term.fn, Lam):
         yield from one(instantiate(term.fn, term.arg), facts)
 
 
 def _attr(term: Term, facts: Facts) -> Iterator[Term]:
-    """`Attr(Tuple(items), i)` → `items[i]` (docs/normalize.md §3.2)."""
+    """`Attr(Tuple(items), i)` → `items[i]` (design/normalize.md §3.2)."""
     if isinstance(term, Attr) and isinstance(term.row, Tuple):
         yield from one(term.row.items[term.index], facts)
 
 
 def _rows(term: Term, facts: Facts) -> Iterator[Term]:
     """`(a₁, …) ≡ (b₁, …)` → `a₁ ≡ b₁ ∧ …`, and the same for `=`: row values compare
-    column by column (docs/uexpr.md §4.3)."""
+    column by column (design/uexpr.md §4.3)."""
     if isinstance(term, (NullSafeEQ, EQ3)):
         left, right = term.left, term.right
         if isinstance(left, Tuple) and isinstance(right, Tuple):
@@ -48,7 +48,7 @@ def _rows(term: Term, facts: Facts) -> Iterator[Term]:
 
 def _eta(term: Term, facts: Facts) -> Iterator[Term]:
     """`(x.0, …, x.n-1)` → `x` for a row `x` of `n` columns: a row is the tuple of
-    its columns (docs/laws.md B7)."""
+    its columns (design/laws.md B7)."""
     match term:
         case Tuple(items=(Attr(row=row), *_)) if _columns(row, term.items):
             yield from one(row, facts)

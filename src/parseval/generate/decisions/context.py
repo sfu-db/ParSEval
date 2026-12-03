@@ -1,5 +1,5 @@
 """`context`: a target's context, the path condition of one branch along its
-decision's shortest path, built when the branch is proposed (docs/generate.md §6.1),
+decision's shortest path, built when the branch is proposed (design/generate.md §6.1),
 bound at a witness of its path on a database that reaches it (§5.3, §6.1), the counts
 it compares with constants (§6.2), and the paths it is built from."""
 

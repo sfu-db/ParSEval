@@ -1,4 +1,4 @@
-"""Every rule is sound (docs/normalize.md §4, §9): the query before and after one
+"""Every rule is sound (design/normalize.md §4, §9): the query before and after one
 application observe the same outcome on random databases that satisfy the schema,
 under a random tie-breaker and random interpretations of the uninterpreted
 functions."""
@@ -75,7 +75,7 @@ QUERIES = [
     "SELECT r.a, COUNT(*) FROM r JOIN s ON r.b = s.b GROUP BY r.a",
     "SELECT r.a, COUNT(*) FROM r LEFT JOIN s ON r.b = s.b GROUP BY r.a",
     # The padded side binds `COUNT(DISTINCT s.b)`'s parameter by `[x ≡ NULL]`, which
-    # `logic.same_null` writes `[x IS NULL]`, a binding too (docs/normalize.md §4.3).
+    # `logic.same_null` writes `[x IS NULL]`, a binding too (design/normalize.md §4.3).
     (
         "SELECT COUNT(DISTINCT r.a), COUNT(DISTINCT s.b) "
         "FROM r LEFT JOIN s ON r.b = s.b AND s.c = 1 WHERE r.c = 2"
@@ -105,7 +105,7 @@ QUERIES = [
     "SELECT b FROM r INTERSECT SELECT b FROM r",
     "SELECT a FROM r WHERE NOT EXISTS (SELECT b FROM s UNION ALL SELECT c FROM s)",
     # A partial operation that fails wherever it is evaluated: its arbitrary value
-    # (docs/uexpr.md §5.4) must be the same before and after each step.
+    # (design/uexpr.md §5.4) must be the same before and after each step.
     "SELECT a FROM r WHERE EXISTS (SELECT 1 FROM s WHERE s.c = r.c) AND 1 / (b - b) > 0",
     "SELECT r.a FROM r, s WHERE r.b = s.b AND 1 / (s.c - s.c) > 0",
     "SELECT b FROM r EXCEPT ALL SELECT 1 / (c - c) FROM s",
@@ -131,29 +131,29 @@ QUERIES = [
     "SELECT a FROM r WHERE b = 1 AND c > 0 AND b = 1",
     "SELECT a FROM r WHERE b = NULL OR c + NULL > 1 OR -CAST(NULL AS INT) < 0",
     "SELECT b, MIN(c) FROM s GROUP BY b",
-    # A row is the tuple of its columns (docs/laws.md B7), and the empty bag (B5).
+    # A row is the tuple of its columns (design/laws.md B7), and the empty bag (B5).
     "SELECT b FROM r GROUP BY b",
     "SELECT r.a FROM r JOIN (SELECT DISTINCT b FROM s) d ON d.b = r.b",
     "SELECT u.x FROM u JOIN (SELECT DISTINCT x, y FROM u) d ON d.x = u.x AND d.y = u.y",
     "SELECT a FROM r WHERE b NOT IN (SELECT c FROM s WHERE c IS NOT NULL)",
     "SELECT COUNT(*), SUM(c), AVG(c), MIN(b), MAX(b) FROM r WHERE FALSE",
-    # Aggregates of aggregates of one kind (docs/laws.md §3).
+    # Aggregates of aggregates of one kind (design/laws.md §3).
     "SELECT SUM(g.total) FROM (SELECT b, SUM(c) AS total FROM s GROUP BY b) AS g",
     "SELECT MAX(g.m), MIN(g.n) FROM (SELECT b, MAX(c) AS m, MIN(c) AS n FROM s GROUP BY b) AS g",
     (
         "SELECT r.b, SUM(g.total) FROM r JOIN "
         "(SELECT r_a, SUM(d) AS total FROM t GROUP BY r_a) g ON g.r_a = r.a GROUP BY r.b"
     ),
-    # An aggregate of at most one value (docs/laws.md §3), cast where its sort is
+    # An aggregate of at most one value (design/laws.md §3), cast where its sort is
     # wider.
     "SELECT a, (SELECT AVG(r2.c) FROM r AS r2 WHERE r2.a = r.b) FROM r",
     "SELECT a, (SELECT SUM(t.d) FROM t WHERE t.k = r.b) FROM r",
     "SELECT a, MIN(b), MAX(c), SUM(c) FROM r GROUP BY a",
-    # A sub-bag that is one condition, NULL or never NULL (docs/normalize.md §3.3).
+    # A sub-bag that is one condition, NULL or never NULL (design/normalize.md §3.3).
     "SELECT a FROM r WHERE NOT EXISTS (SELECT 1 WHERE r.b > 1)",
     "SELECT a FROM r WHERE NOT EXISTS (SELECT 1 WHERE r.a > 1)",
     "SELECT a FROM r WHERE NOT EXISTS (SELECT 1 WHERE r.a > 1 AND r.c < 2)",
-    # Existence (docs/laws.md §3): squashes absorbed under NOT EXISTS, a disjunction
+    # Existence (design/laws.md §3): squashes absorbed under NOT EXISTS, a disjunction
     # of EXISTS, a count against zero.
     (
         "SELECT a FROM r WHERE NOT EXISTS (SELECT 1 FROM s WHERE s.c = r.c "
@@ -177,7 +177,7 @@ QUERIES = [
         "0 <> COUNT(c), COUNT(b) <= 0, COUNT(b) IS NOT DISTINCT FROM 0 FROM s"
     ),
     "SELECT b, CASE WHEN COUNT(c) > 0 THEN 1 ELSE 0 END FROM s GROUP BY b",
-    # A join with a grouped view on its whole key (docs/laws.md §3).
+    # A join with a grouped view on its whole key (design/laws.md §3).
     (
         "SELECT r.a, g.m FROM r JOIN (SELECT b, MAX(c) AS m FROM s GROUP BY b) g "
         "ON g.b IS NOT DISTINCT FROM r.b"
@@ -291,7 +291,7 @@ def _walk(
 
 def check_sound(term: Term, applications: list[Applied], schema: Schema) -> None:
     """Each application leaves every outcome of `term` unchanged and keeps the
-    invariants of docs/normalize.md §5."""
+    invariants of design/normalize.md §5."""
     expected = [observed(term, schema, seed) for seed in SEEDS]
     for rule, path, after in applications:
         assert not problems(after), f"{rule} at {path}: {problems(after)}"
@@ -374,14 +374,14 @@ def _distinct_of_group_aggregates(kind: type[Max | Sum], name: str) -> Term:
 
 def test_a_max_of_distinct_group_maxima_is_the_max_of_their_elements():
     """`Max` reads only its bag's support, so `agg.nested` applies under the squash
-    (docs/laws.md §3, aggregates of aggregates)."""
+    (design/laws.md §3, aggregates of aggregates)."""
     term = _distinct_of_group_aggregates(Max, "MAX")
     check_sound(term, apply_once("agg.nested", term, FACTS), SCHEMA)
 
 
 def test_a_sum_of_distinct_group_sums_is_not_the_sum_of_their_elements():
     """A squash forgets how often a group's sum occurs, which `Sum` counts: under it,
-    `agg.nested` does not apply (docs/laws.md §3)."""
+    `agg.nested` does not apply (design/laws.md §3)."""
     term = _distinct_of_group_aggregates(Sum, "SUM")
     rule = RULES["agg.nested"]
     assert not any(

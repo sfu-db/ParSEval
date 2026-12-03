@@ -1,4 +1,4 @@
-"""`formulas`: the CSP's fragment (docs/generate.md §7.3): requirements over cells
+"""`formulas`: the CSP's fragment (design/generate.md §7.3): requirements over cells
 compared with constants or each other and tested for NULL, string cells matched
 against patterns, and tests, any other condition on one cell, rewritten exactly by
 Kleene's tables as positive formulas of atoms."""

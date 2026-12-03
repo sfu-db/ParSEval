@@ -1,4 +1,4 @@
-"""The values of the scalar sorts (docs/uexpr.md §5.6): a text read by a sort's input
+"""The values of the scalar sorts (design/uexpr.md §5.6): a text read by a sort's input
 function, and a value fitted to a sort's limits."""
 
 from datetime import UTC, date, datetime, time

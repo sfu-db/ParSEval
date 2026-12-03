@@ -1,4 +1,4 @@
-"""SQL to IR translation (docs/uexpr.md §9)."""
+"""SQL to IR translation (design/uexpr.md §9)."""
 
 from parseval.sql.catalog import UserFunction
 from parseval.sql.ddl import read_schema

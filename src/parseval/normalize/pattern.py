@@ -1,4 +1,4 @@
-"""Patterns of rewrite rules (docs/normalize.md §2.1).
+"""Patterns of rewrite rules (design/normalize.md §2.1).
 
 A pattern is a term in which the rule's parameters, `FVar`s, stand for any term of
 their sort, and `SortParam`s stand for any sort. Products, sums and the Kleene

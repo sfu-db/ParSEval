@@ -1,4 +1,4 @@
-"""Generate the suite of databases for each BIRD query and dump it (docs/generate.md
+"""Generate the suite of databases for each BIRD query and dump it (design/generate.md
 §2, §9): for each pair, the gold and the predicted query each get `generate`'s
 suite, one SQLite `INSERT` script per database of the suite, checked by loading it into
 SQLite with the schema and running the query on it.
@@ -18,7 +18,7 @@ SQLite with the schema and running the query on it.
 - `coverage.json`, each branch's decision, outcome and status;
 - `branches.ir`, the same with which outcome of its decision each branch is and its
   context, the path condition along the decision's shortest path, pretty-printed
-  (docs/generate.md §3.2, §6.1);
+  (design/generate.md §3.2, §6.1);
 
 and `<out>/summary.json`, each query's result: its databases, whether each loads
 into SQLite and how many rows the query without its final `LIMIT` returns on it, or
@@ -59,7 +59,7 @@ def _unlimited(sql: str) -> str:
 
 def _executed(sql: str, db: str, database: Database) -> dict[str, Any]:
     """`database` loaded into SQLite with `db`'s schema, and what `sql` returns on it:
-    its rows, or the error SQLite gives (docs/api.md §5)."""
+    its rows, or the error SQLite gives (design/api.md §5)."""
     try:
         with DatabaseManager("sqlite://", ddl(db), schema(db)) as system:
             (rows,) = system.run(database, (sql,))
@@ -71,7 +71,7 @@ def _executed(sql: str, db: str, database: Database) -> dict[str, Any]:
 def _branches(suite: Suite) -> str:
     """Each branch of `suite` with its status, which outcome of its decision it is,
     and its context, the path condition along the decision's shortest path
-    (docs/generate.md §6.1)."""
+    (design/generate.md §6.1)."""
     return "\n\n".join(
         f"-- {b.decision.kind.value} {b.outcome.value}: {status.value}"
         + "".join(f"\n-- at {_part(p)}" for p in b.part)

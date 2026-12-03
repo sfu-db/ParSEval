@@ -1,4 +1,4 @@
-"""SQL dialects (docs/dialects.md): what each decides at translation, one class per
+"""SQL dialects (design/dialects.md): what each decides at translation, one class per
 dialect; the base, what they share; and the fixed table of them by the sqlglot
 dialect each reads (§2)."""
 

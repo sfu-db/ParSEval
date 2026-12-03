@@ -1,4 +1,4 @@
-"""The printer of probes (docs/coverage.md §3): every branch of a query over the shared
+"""The printer of probes (design/coverage.md §3): every branch of a query over the shared
 schema printed as `SELECT EXISTS (…)` that sqlglot reads back in the dialect; a closed
 bag a query's probes read written once; an aggregate of a group read at the group's
 key; a dialect's own SQL for a class it means otherwise; a term with no SQL of its

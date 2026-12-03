@@ -1,4 +1,4 @@
-"""Pattern parameters and helpers shared by the rules (docs/normalize.md §2,
+"""Pattern parameters and helpers shared by the rules (design/normalize.md §2,
 §2.1)."""
 
 from __future__ import annotations

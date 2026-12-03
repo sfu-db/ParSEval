@@ -1,5 +1,5 @@
 """`concolic`: the concolic domain, a subclass of the evaluator, and a target's rows by
-its concolic run (docs/generate.md §4.1, §6.5). The inputs are the rows the core of
+its concolic run (design/generate.md §4.1, §6.5). The inputs are the rows the core of
 the context makes (§6.3), each with a presence or a group's multiplicity, and each
 made for atoms of the context: where the context asks that a binding of an atom's
 summand exist, the atom binds the rows made for it; elsewhere every input row of its
@@ -1702,7 +1702,7 @@ class Answers:
     """The answers `solve` gave in one generation, each keyed by all it reads: the
     component, the fixed rows, the inputs' current values, the hints and cells kept
     not NULL of the component's cells, and the values the fresh values avoid
-    (docs/generate.md §7.4). A component is solved in a solver of its own, so its
+    (design/generate.md §7.4). A component is solved in a solver of its own, so its
     answer is a function of these. One run's state."""
 
     def __init__(self) -> None:

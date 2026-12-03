@@ -1,5 +1,5 @@
 """`rows`: a target's context read as rows, the core of its canonical database
-(docs/generate.md §6.3): each variable a row where it binds to no row the reading
+(design/generate.md §6.3): each variable a row where it binds to no row the reading
 holds, a bound context's rows among them, a count read once and written as copies,
 and rows a key equates one; the cells it equates one class, each at the first value
 its tests pass (§6.4), and the components of its requirements those values do not

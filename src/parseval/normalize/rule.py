@@ -1,4 +1,4 @@
-"""Rules (docs/normalize.md §2). With `pattern.py` and `rules/`, the trusted part
+"""Rules (design/normalize.md §2). With `pattern.py` and `rules/`, the trusted part
 of the package: each rule is checked against the reference evaluator (§9)."""
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ class Rule:
         names = {p.name for p in (*self.params, *self.rest)}
         if any(v.name in names for v in under_binders(self.lhs)):
             raise ValueError(
-                f"{self.name}: a parameter under a binder of lhs (docs/normalize.md "
+                f"{self.name}: a parameter under a binder of lhs (design/normalize.md "
                 "§2.1)"
             )
 

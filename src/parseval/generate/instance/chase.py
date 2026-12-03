@@ -1,4 +1,4 @@
-"""`chase`: the restricted chase on concrete rows (docs/generate.md §8.2): after a
+"""`chase`: the restricted chase on concrete rows (design/generate.md §8.2): after a
 branch is solved, each non-NULL foreign key that references no row gets a parent
 row, holding the key it references and fresh values elsewhere."""
 
@@ -54,7 +54,7 @@ def completed(
     """A row of `table` with the cells `given`: each foreign key of its own NULL when
     its columns may be, else the key of an existing row of the table it references,
     else fresh; every other cell fresh. A parent's rows, and a context's
-    (docs/generate.md §6.3)."""
+    (design/generate.md §6.3)."""
     cells: dict[int, Value] = dict(given)
     for fk in table.foreign_keys:
         columns = [table.index(c) for c in fk.columns]

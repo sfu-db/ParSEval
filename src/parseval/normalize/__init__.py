@@ -1,4 +1,4 @@
-"""Normalization (docs/normalize.md): rules and the strategy `spnf`."""
+"""Normalization (design/normalize.md): rules and the strategy `spnf`."""
 
 from parseval.normalize.rule import Procedure, Rule
 

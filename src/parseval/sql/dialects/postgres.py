@@ -1,7 +1,7 @@
-"""`postgres`: PostgreSQL's reading of SQL (docs/dialects.md §5), the meanings it
+"""`postgres`: PostgreSQL's reading of SQL (design/dialects.md §5), the meanings it
 gives where the dialects differ: `SUBSTRING` by the SQL standard's positions; and its
 own SQL for the classes whose meaning sqlglot's trees do not state in it
-(docs/coverage.md §3.3). `PostgreSQL` applies them where the translator or the printer
+(design/coverage.md §3.3). `PostgreSQL` applies them where the translator or the printer
 asks its dialect; each rule is one function."""
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def standard_substring(text: Term, start: Term, count: Term | None) -> Term:
 
 
 class PostgreSQL(Dialect):
-    """PostgreSQL's reading of SQL (docs/dialects.md §5): the base's, with the
+    """PostgreSQL's reading of SQL (design/dialects.md §5): the base's, with the
     meanings PostgreSQL gives where the dialects differ."""
 
     reads: ClassVar[type | None] = sqlglot_postgres.Postgres
@@ -67,7 +67,7 @@ class PostgreSQL(Dialect):
         self, term: Term, operand: Callable[[Term], exp.Expr]
     ) -> exp.Expr | None:
         """PostgreSQL's SQL where sqlglot's tree does not state the class's meaning
-        (docs/coverage.md §3.3): a difference of moments by its epoch, as PostgreSQL
+        (design/coverage.md §3.3): a difference of moments by its epoch, as PostgreSQL
         has no `TIMESTAMPDIFF`; a second, which `EXTRACT` gives with its fraction,
         whole; a microsecond, which it gives with the seconds, without them."""
         match term:

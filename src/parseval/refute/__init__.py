@@ -1,4 +1,4 @@
-"""Refuting equivalence (docs/refute.md): one database of the suites `generate`
+"""Refuting equivalence (design/refute.md): one database of the suites `generate`
 grows for two queries on which the reference evaluator gives them different
 outcomes (`refute`), under what the caller gives (`generate.Given`), and judged by a
 database system where the caller gives one (`System`)."""

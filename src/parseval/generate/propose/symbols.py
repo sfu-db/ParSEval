@@ -1,4 +1,4 @@
-"""`symbols`: the values of the concolic domain that read an input (docs/generate.md
+"""`symbols`: the values of the concolic domain that read an input (design/generate.md
 §4.1, §6.5). A **symbol** is a scalar's term over the inputs beside its current value;
 a **count** `c + Σᵢ nᵢ·[φᵢ]` is a multiplicity over Boolean symbols, naturals `c` and
 `nᵢ`, `[φ]` Iverson's bracket. A value that reads no input is a plain value: the

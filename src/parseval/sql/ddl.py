@@ -1,10 +1,10 @@
 """`CREATE TABLE`, `ALTER TABLE … ADD` and `CREATE FUNCTION` statements to a
-`Schema` (docs/uexpr.md §5.8, §9).
+`Schema` (design/uexpr.md §5.8, §9).
 
 A constraint is read into the same fields of a table whether the DDL states it on
 a column, on the table, or with `ALTER TABLE … ADD`, so a fact has one
 representation whichever way the DDL states it. A schema parseval cannot read
-raises `SchemaError` (docs/api.md §2).
+raises `SchemaError` (design/api.md §2).
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ _IGNORED = (
 
 
 def _expect_referenced_keys(tables: tuple[Table, ...]) -> None:
-    """Each foreign key references a key, as the dialect requires (docs/dialects.md
+    """Each foreign key references a key, as the dialect requires (design/dialects.md
     §2)."""
     keys = {t.name: {frozenset(key) for key in t.keys} for t in tables}
     for table in tables:
@@ -69,12 +69,12 @@ def read_schema(
 ) -> Schema:
     """Read the `CREATE TABLE` statements of `ddl`, the constraints that `ALTER
     TABLE … ADD` adds to them, the signatures of `CREATE FUNCTION`, the meanings of
-    `dialect`'s built-ins (docs/dialects.md §3.2), and the caller's `functions`,
+    `dialect`'s built-ins (design/dialects.md §3.2), and the caller's `functions`,
     each declared as `CREATE FUNCTION` declares and meant by its `evaluate` (§3.4). Names are normalized for
     `dialect`; an unqualified table belongs to the dialect's default schema; a foreign
     key without columns references the primary key. DDL that sqlglot does not parse,
     or that the translation does not read or rejects, as a type or a CHECK, raises
-    `SchemaError` (docs/api.md §2)."""
+    `SchemaError` (design/api.md §2)."""
     try:
         return _read(ddl, dialect, functions)
     except (TokenError, ParseError, QueryError, UnsupportedError) as error:
@@ -122,7 +122,7 @@ def _sort(written: str, dialect: DialectType) -> ScalarSort:
 def _user_function(
     user: UserFunction, namespace: Namespace, dialect: DialectType
 ) -> Function:
-    """The signature of the caller's function `user` (docs/dialects.md §3.4), named
+    """The signature of the caller's function `user` (design/dialects.md §3.4), named
     as a query's call of it is read: its name parsed as a call, so a function
     sqlglot knows is named by sqlglot (`declared_name`) and every spelling of it is
     one name. sqlglot's arity checks are ignored there, since its class for the name
@@ -146,7 +146,7 @@ def _user_function(
 
 def _named(dialect: DialectType) -> str:
     """The name of the sqlglot dialect `dialect`, as the schema records it; "" for
-    sqlglot's default (docs/dialects.md §2)."""
+    sqlglot's default (design/dialects.md §2)."""
     if dialect is None or isinstance(dialect, str):
         return dialect or ""
     found = dialect if isinstance(dialect, type) else type(dialect)
@@ -158,9 +158,9 @@ def _function(
 ) -> Function | None:
     """The signature `CREATE FUNCTION` declares, its name folded as the dialect folds
     a function's (`function_name`), or None for a VOLATILE function (PostgreSQL's
-    default), which is not a function of its arguments (docs/uexpr.md §5.8). The
+    default), which is not a function of its arguments (design/uexpr.md §5.8). The
     body is not read. A name the dialect's catalog reads is declared as any other:
-    its calls are the catalog's (docs/dialects.md §3)."""
+    its calls are the catalog's (design/dialects.md §3)."""
     properties = statement.args.get("properties")
     found = {type(p): p for p in (properties.expressions if properties else [])}
     stability = found.get(exp.StabilityProperty)
@@ -264,7 +264,7 @@ class _Draft:
     def prepared(self, expression: exp.Expr) -> exp.Expr:
         """`expression`, of a CHECK or a generated column, prepared as a query over the
         table is: canonicalized and typed with the dialect's typing over the table's
-        columns as declared (docs/uexpr.md §9)."""
+        columns as declared (design/uexpr.md §9)."""
         name = self.name[-1]
         tables = mapping((Table((name,), self.table.columns),), self.dialect)
         query = exp.select(expression.copy()).from_(exp.table_(name, quoted=True))

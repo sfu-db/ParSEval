@@ -1,4 +1,4 @@
-"""`z3`: the adapter of Z3 to `Solver` (docs/generate.md §2), and the only module that
+"""`z3`: the adapter of Z3 to `Solver` (design/generate.md §2), and the only module that
 imports it."""
 
 from __future__ import annotations
@@ -21,13 +21,13 @@ from parseval.solver.interface import (
 
 
 class Z3Adapter:
-    """`Solver` over Z3's terms (docs/generate.md §2), in a context of its own, so what
+    """`Solver` over Z3's terms (design/generate.md §2), in a context of its own, so what
     it answers depends on what it was asked alone, not on what another adapter asked
-    before (docs/generate.md §7.4). Each question goes to a solver of its own, holding
+    before (design/generate.md §7.4). Each question goes to a solver of its own, holding
     its hypotheses and its goal's negation, so a check costs what its question
     holds. Z3 terms are hash-consed, so a check is cached by the terms it asks about.
     A connective over a constant is folded where it is built; the adapter makes its
-    two constants once and knows them by identity (docs/generate.md §7.4)."""
+    two constants once and knows them by identity (design/generate.md §7.4)."""
 
     def __init__(self) -> None:
         self._context = z3.Context()
@@ -221,7 +221,7 @@ class Z3Adapter:
         """A model, the preferences and the assumptions tracked by literals of their
         own, the first preference the most kept: while they are unsatisfiable, the
         last preference of an unsatisfiable core is given up, one at a time
-        (docs/generate.md §7.4); a `Core` of the assumptions when a core holds them
+        (design/generate.md §7.4); a `Core` of the assumptions when a core holds them
         and no preference; `Valid` when it holds neither. The first core that holds a
         preference has the assumptions checked alone, once: blocked by themselves,
         their core is the answer and no preference is given up for nothing."""

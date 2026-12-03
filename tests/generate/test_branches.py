@@ -1,4 +1,4 @@
-"""The decisions of a query's SPNF and their branches (docs/generate.md §3), and the
+"""The decisions of a query's SPNF and their branches (design/generate.md §3), and the
 branches one run of the query covers (§4): each outcome where its decision is
 reached, every context closed and covered by the run wherever it holds, and the
 order in which `generate` takes the branches."""
@@ -295,7 +295,7 @@ SELF_JOINS = [
 ]
 
 # Sub-bags that read the row around them through equalities alone, read once for
-# all their keys (docs/generate.md §4.3): through a table's column, a value of an
+# all their keys (design/generate.md §4.3): through a table's column, a value of an
 # aggregate, an anti-join, `IS NOT DISTINCT FROM`, and a union's element, whose
 # equality the join lets fail.
 CORRELATED = (
@@ -324,7 +324,7 @@ QUERIES = sorted(
 @pytest.mark.parametrize("sql", WINDOWS)
 def test_a_window_function_is_no_decision(sql: str) -> None:
     """The copy range of a row's positions and the bag that orders rows by `≺τ` are
-    devices of the translation (docs/generate.md §3.1): a query that only computes a
+    devices of the translation (design/generate.md §3.1): a query that only computes a
     window function has its summand's branch alone, and the run measures it on a
     database where the window has rows."""
     found = _branches(sql)
@@ -369,7 +369,7 @@ def test_every_context_is_closed_and_the_run_covers_it_where_it_holds(
 
 
 def test_positive_branches_come_first() -> None:
-    """A query's branches in the order of docs/generate.md §3.9."""
+    """A query's branches in the order of design/generate.md §3.9."""
     decisions = _decisions(
         "SELECT a FROM r WHERE b > 1 UNION ALL SELECT a FROM r WHERE c > 1"
     )
@@ -396,7 +396,7 @@ def test_a_boundary_tie_is_an_outcome_only_where_a_shown_column_is_no_key(
     sql: str, tie: bool
 ) -> None:
     """Two rows tied on every key show as one row where every visible column is a
-    key, so the limit has no tie at its boundary there (docs/generate.md §3.7)."""
+    key, so the limit has no tie at its boundary there (design/generate.md §3.7)."""
     found = {(b.decision.kind, b.outcome) for b in _branches(sql)}
     assert ((Kind.LIMIT, Outcome.TIE) in found) is tie
     assert (Kind.LIMIT, Outcome.BEYOND) in found
@@ -405,7 +405,7 @@ def test_a_boundary_tie_is_an_outcome_only_where_a_shown_column_is_no_key(
 def test_a_target_that_asks_many_rows_comes_after_those_that_ask_few() -> None:
     """`LIMIT 3`'s outcomes ask four rows of its bag, beyond the window and tied at
     its boundary: of the outcomes that are not positive, they come last
-    (docs/generate.md §3.7, §3.9)."""
+    (design/generate.md §3.7, §3.9)."""
     decisions = _decisions("SELECT b, COUNT(*) FROM r GROUP BY b ORDER BY b LIMIT 3")
     ordered = [b for b in prioritized(decisions) if b.outcome is not Outcome.POSITIVE]
     window = [b for b in ordered if b.decision.kind is Kind.LIMIT]
@@ -432,6 +432,6 @@ def test_an_aggregate_has_a_null_branch_only_where_its_value_can_be_null(
 ) -> None:
     """`r.a` is a key, never NULL, so normalization drops `COUNT`'s filter of NULLs
     and no database gives either aggregate a NULL value; `s.c` can be NULL, and an
-    uninterpreted aggregate's bag keeps it (docs/generate.md §3.2)."""
+    uninterpreted aggregate's bag keeps it (design/generate.md §3.2)."""
     found = _branches(sql)
     assert any(b.outcome is Outcome.NULL for b in found) is null

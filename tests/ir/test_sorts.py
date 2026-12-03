@@ -1,4 +1,4 @@
-"""Sorts (docs/uexpr.md §2): their parameters, families, joins and
+"""Sorts (design/uexpr.md §2): their parameters, families, joins and
 comparability, and what a function sort may range over."""
 
 import pytest

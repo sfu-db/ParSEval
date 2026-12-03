@@ -1,4 +1,4 @@
-"""The strategy `spnf` (docs/normalize.md §3): a deterministic traversal that
+"""The strategy `spnf` (design/normalize.md §3): a deterministic traversal that
 applies the rules until none applies. A `Rewriter` keeps every subterm's normal
 form across the terms it normalizes."""
 
@@ -11,21 +11,21 @@ from parseval.normalize.rules import SPNF
 
 
 def spnf(term: Term, facts: Facts) -> Term:
-    """The sum-product normal form (docs/normalize.md §3.3): the rules applied
+    """The sum-product normal form (design/normalize.md §3.3): the rules applied
     bottom-up until none applies."""
     return Rewriter(facts).run(term)
 
 
 class Rewriter:
     """The normalization of terms by the rules of `SPNF`, each distinct subterm once,
-    however many terms contain it (docs/normalize.md §3)."""
+    however many terms contain it (design/normalize.md §3)."""
 
     def __init__(self, facts: Facts) -> None:
         self.facts = facts
         self.by_class: dict[type[Term], list[AnyRule]] = {}
         # The normal form of each distinct subterm. Every step is context-free, so
         # it holds for every copy of a shared subterm, and a normal form is its own
-        # (docs/normalize.md §3).
+        # (design/normalize.md §3).
         self.done: dict[Term, Term] = {}
 
     def run(self, term: Term) -> Term:

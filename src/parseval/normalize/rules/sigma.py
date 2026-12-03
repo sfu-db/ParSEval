@@ -1,4 +1,4 @@
-"""`sigma.*`: eliminating a Σ bound to one value (docs/normalize.md §3.2, §4.2), and
+"""`sigma.*`: eliminating a Σ bound to one value (design/normalize.md §3.2, §4.2), and
 the Σ laws of the sum-product normal form (§3.3)."""
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def _elim(term: Term, facts: Facts) -> Iterator[Term]:
 def _bound(found: tuple[Term, ...], k: int, sort: Sort) -> tuple[Term, set[int]] | None:
     """The value the factors `found` bind `x = BVar(k)` of sort `sort` to, and the
     positions of the factors that bind it: `[x ≡ s]`; else `[x.0 ≡ s₀]·…·[x.n-1 ≡
-    sₙ₋₁]` as `(s₀, …, sₙ₋₁)`, since a row is the tuple of its columns (docs/laws.md
+    sₙ₋₁]` as `(s₀, …, sₙ₋₁)`, since a row is the tuple of its columns (design/laws.md
     B7). The binder is the whole scope of `x`, so whether a table generates it is
     known there, by `_elim`, and not in any product below."""
     for i, factor in enumerate(found):
@@ -111,7 +111,7 @@ def _in_table(term: Term, index: int) -> bool:
 def _group(term: Term, facts: Facts) -> Iterator[Term]:
     """`Σ_g ‖Σ_y E(y, g)·[g ≡ u(k(y))]‖·[g.K ≡ κ]·e(g)` →
     `‖Σ_y E(y, u(κ))·[k(y) ≡ κ]‖·e(u(κ))`, the functional-dependency lemma with the
-    one-point law (docs/normalize.md §3.3; docs/laws.md §3): `g` is the row of a group
+    one-point law (design/normalize.md §3.3; design/laws.md §3): `g` is the row of a group
     whose grouping columns `k(y)`, at the positions `K`, the factors beside bind to
     `κ`, and whose other columns read the group's rows only through `k(y)`. Decided
     at `Σ_g`, the binder of `g`; a table's rows stay variables."""
@@ -203,7 +203,7 @@ ZERO = Rule("sigma.zero", (), Sigma(Lam(T, Nat(0))), Nat(0))
 
 def _split(term: Term, facts: Facts) -> Iterator[Term]:
     """`Σ_x (a + b)` → `Σ_x a + Σ_x b`: each summand is evaluated at the values it
-    generates, before and after (docs/normalize.md §3.3)."""
+    generates, before and after (design/normalize.md §3.3)."""
     if isinstance(term, Sigma) and isinstance(term.bag, Lam):
         lam = term.bag
         if isinstance(lam.body, UAdd):
@@ -214,7 +214,7 @@ def _split(term: Term, facts: Facts) -> Iterator[Term]:
 def _pull(term: Term, facts: Facts) -> Iterator[Term]:
     """`(Σ_x a)·(Σ_y b)·c` → `Σ_x Σ_y a·b·c`, every Σ of the product at once, so each
     factor is shifted under the new binders once (pulled one at a time, a product of
-    `n` Σs shifts each factor `n` times) (docs/normalize.md §3.3)."""
+    `n` Σs shifts each factor `n` times) (design/normalize.md §3.3)."""
     if not isinstance(term, UMul):
         return
     bags = [a.bag for a in term.args if isinstance(a, Sigma) and isinstance(a.bag, Lam)]

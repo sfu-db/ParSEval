@@ -1,4 +1,4 @@
-"""Constraint propagation (docs/generate.md §7.2–§7.3): equated cells become one
+"""Constraint propagation (design/generate.md §7.2–§7.3): equated cells become one
 variable, requirements split into components, the CSP's answers are checked by the
 evaluator, its *infeasible* is exact, it agrees with the solver on what is
 satisfiable, and it gives cells no requirement equates different fresh values."""
@@ -279,7 +279,7 @@ def test_a_time_walks_up_from_its_lower_bound() -> None:
 def test_a_cell_a_literal_bounds_takes_the_literal_moved_by_a_step(
     cond: Term, value: int
 ) -> None:
-    """Only values at a literal tell `x > 5` from `x >= 5` (docs/generate.md §7.2)."""
+    """Only values at a literal tell `x > 5` from `x >= 5` (design/generate.md §7.2)."""
     found = propagate([req(cond)], {}, PARAMS, {XA: [9]}, _fresh, frozenset())
     assert isinstance(found, Solved) and found.values[XA] == value
 
@@ -295,7 +295,7 @@ def test_a_cell_a_literal_bounds_takes_the_literal_moved_by_a_step(
 def test_a_string_atom_takes_its_literal_as_reference(
     cond: Term, value: object
 ) -> None:
-    """A pattern solved from its literal (docs/generate.md §7.3)."""
+    """A pattern solved from its literal (design/generate.md §7.3)."""
     found = propagate([req(cond)], {}, PARAMS, {}, _fresh, frozenset())
     assert isinstance(found, Solved)
     assert value in found.values.values()
@@ -315,7 +315,7 @@ def test_a_string_atom_takes_its_literal_as_reference(
 def test_a_piece_or_a_format_has_one_meaning(conditions: list[Term]) -> None:
     """`SUBSTR` and `Format` mean in `generate` what the evaluator computes and the
     encoding states, nothing of the CSP's own: a test there, solved exactly by the
-    solver where no candidate passes (docs/generate.md §7.3, §7.5)."""
+    solver where no candidate passes (design/generate.md §7.3, §7.5)."""
     requirements = [req(cond) for cond in conditions]
     found = solve(
         requirements, {}, SCHEMA, PARAMS, _encodings(), {}, {}, _fresh, frozenset()
@@ -363,7 +363,7 @@ def test_a_cell_is_nullable_where_a_requirement_can_ask_it(
     condition: Term, asked: set[Term]
 ) -> None:
     """Only an `IS NULL` no `NOT` negates, or `≡` against NULL, can ask a cell to be
-    NULL; a CHECK's `c OR c IS NULL` errs toward nullable (docs/generate.md §7.2)."""
+    NULL; a CHECK's `c OR c IS NULL` errs toward nullable (design/generate.md §7.2)."""
     assert asks_null(req(condition)) == asked
 
 
@@ -422,7 +422,7 @@ def test_a_component_solved_twice_gets_the_same_values() -> None:
 
 def test_the_solver_prefers_a_readable_string() -> None:
     """A piece above `'zzz'` has a printable one, `'{'`; left alone, Z3 picks a code
-    point past ASCII (docs/generate.md §7.4)."""
+    point past ASCII (design/generate.md §7.4)."""
     requirements = [req(GT3(Substr(XS, c(2), c(3)), c("zzz")))]
     found = solve(
         requirements, {}, SCHEMA, PARAMS, _encodings(), {}, {}, _fresh, frozenset()
@@ -433,7 +433,7 @@ def test_the_solver_prefers_a_readable_string() -> None:
 
 def test_a_requirement_may_need_another_character() -> None:
     """Readability is preferred, not held: a piece equal to `'é'` is still met
-    (docs/generate.md §7.4)."""
+    (design/generate.md §7.4)."""
     requirements = [req(EQ3(Substr(XS, c(2), c(1)), c("é")))]
     found = solve(
         requirements, {}, SCHEMA, PARAMS, _encodings(), {}, {}, _fresh, frozenset()
@@ -448,7 +448,7 @@ def test_a_requirement_may_need_another_character() -> None:
 )
 def test_no_string_is_empty_unless_the_query_gives_it(condition: Term) -> None:
     """`''` is no candidate of its own, and the solver prefers a readable string,
-    which is not empty (docs/generate.md §7.3, §7.4)."""
+    which is not empty (design/generate.md §7.3, §7.4)."""
     found = solve(
         [req(condition)], {}, SCHEMA, PARAMS, _encodings(), {}, {}, _fresh, frozenset()
     )

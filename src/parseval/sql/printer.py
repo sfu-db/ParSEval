@@ -1,5 +1,5 @@
 """`printer`: IR terms as sqlglot trees that hold their meaning in a dialect
-(docs/coverage.md §3). A branch's context is its probe, `SELECT EXISTS (…)` (§3.1); a
+(design/coverage.md §3). A branch's context is its probe, `SELECT EXISTS (…)` (§3.1); a
 summand is a `SELECT` whose binders are its tables, derived tables and definitions,
 and a U term is read as its truth, its count or its rows, one rule per class each
 (§3.2); a scalar is one rule per class, after the dialect's own for a class it means
@@ -213,7 +213,7 @@ class Probes:
 
 def sql_literal(value: Value) -> exp.Expr:
     """A value as a SQL literal, as the dump writes it and as a system is asked a
-    function's value (docs/api.md §6): a decimal written exactly, a date with four
+    function's value (design/api.md §6): a decimal written exactly, a date with four
     digits of year, a moment with its zone."""
     match value:
         case Fraction():
@@ -1105,7 +1105,7 @@ def _one_value(body: Term) -> Term | None:
     """`v` where the body of a bag `λt. body` is `[t ≡ (v)]`, one row holding `v`
     and nothing else: a scalar subquery of it is `v`, read outside the `λ`. MySQL
     8.0 answers a conjunction of two subqueries written `(SELECT (…) AS c0)` wrongly
-    (docs/coverage.md §7)."""
+    (design/coverage.md §7)."""
     value = bound_value(body, 0)
     match value:
         case Tuple(items=(item,)) if 0 not in dangling(item):
@@ -1139,8 +1139,8 @@ def _keyed(
     reading no row around it, as its closed keyed bag `λw. Σ_x Σ_y R·[w ≡ e]`, each
     row also holding the outermost binder where `value`, an aggregate's element;
     and the keys `o`, with whether each meets by `=`: the sum read once for all its
-    keys (§3.2; docs/generate.md §4.3). The equalities may stand in a squash, as the
-    run reads a squash flattened (docs/generate.md §4.2): the key is then stated
+    keys (§3.2; design/generate.md §4.3). The equalities may stand in a squash, as the
+    run reads a squash flattened (design/generate.md §4.2): the key is then stated
     in it. None for any other sum."""
     keys: _Keys | None = None
     keyed: list[Term] = []

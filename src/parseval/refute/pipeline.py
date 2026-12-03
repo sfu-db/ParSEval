@@ -1,5 +1,5 @@
 """`pipeline`: whether two queries differ on a database of their suites
-(docs/refute.md §2–§5): both queries' generations taken in turn, their databases
+(design/refute.md §2–§5): both queries' generations taken in turn, their databases
 compared as they are made, a difference confirmed by the evaluator and minimized,
 and, where a system is given, judged by its rows."""
 

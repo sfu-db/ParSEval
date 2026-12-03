@@ -1,6 +1,6 @@
 """The shape of U terms, shared by the evaluator, the facts and the rules: the
 factors of a product, n-ary operators without units, bindings `[x ≡ s]`, which
-variables a factor binds (docs/normalize.md §4.3), and conditions (§3.3)."""
+variables a factor binds (design/normalize.md §4.3), and conditions (§3.3)."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def under_sigmas(params: Sequence[Sort], body: Term) -> Term:
 
 
 def summand_term(binders: Sequence[Sort], parts: Sequence[Term]) -> Term:
-    """`Σ_x₁ … Σ_xₙ f₁·…·fₖ`, the inverse of `summand` (docs/normalize.md §3.3)."""
+    """`Σ_x₁ … Σ_xₙ f₁·…·fₖ`, the inverse of `summand` (design/normalize.md §3.3)."""
     return under_sigmas(binders, nary(UMul, parts))
 
 
@@ -104,7 +104,7 @@ def binders_apart(term: Term) -> tuple[Term | None, ...]:
     equations of `P` that read `x` and no other of the Σs, so that `term` is `Σ_x
     A(x)·(rest_apart(term, j))`. A condition stays in the rest, with the context
     copied into a sub-bag. None for a binder where either part has no factor
-    (docs/laws.md §3, a squash over at most one value). The rest is built only for a
+    (design/laws.md §3, a squash over at most one value). The rest is built only for a
     binder whose `Σ_x A(x)` a caller has accepted: it copies the whole product."""
     params, product = sigmas(term)
     found = factors(product)
@@ -170,7 +170,7 @@ def disjunction(terms: Sequence[Term]) -> Term:
 
 def before(keys: Sequence[tuple[Term, Term, bool, bool]]) -> Term:
     """`y ≺_k w`: `y` sorts strictly before `w` by the keys `(k(y), k(w), desc,
-    nulls_first)`, lexicographically, never UNKNOWN (docs/uexpr.md §5.3)."""
+    nulls_first)`, lexicographically, never UNKNOWN (design/uexpr.md §5.3)."""
     cases = []
     for i, (a, b, desc, nulls_first) in enumerate(keys):
         null_a, null_b = IsNull(a), IsNull(b)
@@ -237,7 +237,7 @@ def tables(term: Term) -> frozenset[tuple[str, ...]]:
 
 def is_condition(term: Term) -> bool:
     """Whether a U term is a condition, built from `Indicator`s, `UNot`s and
-    constants by sums, products and squashes: it holds no bag (docs/normalize.md
+    constants by sums, products and squashes: it holds no bag (design/normalize.md
     §3.3)."""
     match term:
         case Indicator() | UNot() | Nat():
@@ -252,7 +252,7 @@ def is_condition(term: Term) -> bool:
 def hole(term: Term) -> bool:
     """Whether `term` is a hole, a term that reads a bag as a whole: `‖B‖`,
     `UNot(B)`, or an operator over a bag, such as an aggregate or a scalar subquery
-    (docs/normalize.md §3.3)."""
+    (design/normalize.md §3.3)."""
     match term:
         case Squash() | UNot():
             return True
@@ -306,7 +306,7 @@ def equivalence(
 def bound_value(factor: Term, index: int) -> Term | None:
     """`s` if `factor` is `[x ≡ s]` or `[s ≡ x]` for `x = BVar(index)`, with `x` not
     in `s`; NULL if it is `[x IS NULL]` for a scalar `x`, how `logic.same_null` writes
-    `[x ≡ NULL]` (docs/normalize.md §4.3)."""
+    `[x ≡ NULL]` (design/normalize.md §4.3)."""
     match factor:
         case Indicator(cond=IsNull(arg=BVar(index=i, sort=ScalarSort() as sort))) if (
             i == index
@@ -329,7 +329,7 @@ CopyRange = tuple[Term, Term, tuple[Term, Term]]
 
 def copy_range(args: Sequence[Term], index: int) -> CopyRange | None:
     """`(lo, hi, factors)` if `args` has `[lo ≤ c]` and `[c ≤ hi]` for `c =
-    BVar(index)`, a copy index (docs/uexpr.md §5.3); `factors` are those two."""
+    BVar(index)`, a copy index (design/uexpr.md §5.3); `factors` are those two."""
     low: tuple[Term, Term] | None = None
     high: tuple[Term, Term] | None = None
     for arg in args:
@@ -353,7 +353,7 @@ def copy_range(args: Sequence[Term], index: int) -> CopyRange | None:
 
 
 def binds(term: Term, index: int) -> bool:
-    """Whether `term` gives `x = BVar(index)` its values (docs/normalize.md §4.3):
+    """Whether `term` gives `x = BVar(index)` its values (design/normalize.md §4.3):
     `R(x)`, `B(x)` with `B` not reading `x`, a binding `[x ≡ s]`, a copy range, or a
     Σ, product, sum or squash whose body binds it."""
     match term:
@@ -384,7 +384,7 @@ def binds(term: Term, index: int) -> bool:
 def classes(conditions: Sequence[Term]) -> Classes:
     """The classes of the variables and constants that the 0/1 factors `conditions`
     equate, each with its members in the order they are met: the union of the
-    equalities each condition entails (docs/normalize.md §5). An
+    equalities each condition entails (design/normalize.md §5). An
     equality with any other scalar is a condition like any other."""
     return _union([pair for factor in conditions for pair in equalities(factor)])
 
@@ -392,7 +392,7 @@ def classes(conditions: Sequence[Term]) -> Classes:
 @per_term
 def equalities(factor: Term) -> tuple[tuple[Term, Term], ...]:
     """Pairs of scalars that join the classes a 0/1 factor `[c]` equates, where `c`
-    is TRUE; none for any other factor (docs/normalize.md §5)."""
+    is TRUE; none for any other factor (design/normalize.md §5)."""
     if not isinstance(factor, Indicator):
         return ()
     return tuple(pair for cls in _entailed(factor.cond) for pair in pairwise(cls))
@@ -487,8 +487,8 @@ def outer_equality(g: Term, width: int) -> tuple[Term, Term, bool] | None:
     """`g` as `[e ≡ o]` or `[e = o]`, `e` over the `width` binders of its product and
     `o` over the row around it, read there, binding none of the binders, with whether
     it is `=`; None otherwise. A sub-bag that reads the row around it through such
-    equalities alone is read once for all its keys (docs/generate.md §4.3,
-    docs/coverage.md §3.2)."""
+    equalities alone is read once for all its keys (design/generate.md §4.3,
+    design/coverage.md §3.2)."""
     if any(binds(g, i) for i in range(width)):
         return None
     match g:
@@ -513,7 +513,7 @@ def outer_equality(g: Term, width: int) -> tuple[Term, Term, bool] | None:
 def shared_bags(term: Term) -> list[Term]:
     """The closed bags that stand at two or more places of `term`, each after those
     it uses: what a printer names once and refers to by its name, the IR's notation
-    as `B1 = …` and SQL as a `WITH` (docs/coverage.md §3.2)."""
+    as `B1 = …` and SQL as a `WITH` (design/coverage.md §3.2)."""
     # Terms are interned, so a node is shared wherever it is used twice.
     order = _nodes(term)
     # The number of places each node stands at, parents before children.
@@ -538,7 +538,7 @@ def shared_bags(term: Term) -> list[Term]:
 def shared_row_functions(term: Term) -> dict[Term, Lam]:
     """The scalars of one row that stand at two or more places of `term` outside
     those taken, each with its function of the row, `λr. s`: what SQL writes once,
-    as a column of the row's table (docs/coverage.md §3.2). A scalar is one of a row
+    as a column of the row's table (design/coverage.md §3.2). A scalar is one of a row
     when it reads one variable, a row, and is no column or constant of it; its
     function is its key, so one read at two depths is one. Functions are taken from
     the largest down, and a place inside one taken is no place of its parts."""

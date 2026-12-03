@@ -1,4 +1,4 @@
-"""`refutation`: what `refute` answers (docs/refute.md §2): a counterexample,
+"""`refutation`: what `refute` answers (design/refute.md §2): a counterexample,
 confirmed when it reads no uninterpreted function, with a system's judgment of it
 where a system is given, or the coverage of the suites on which the queries do not
 differ; and the system a caller gives."""

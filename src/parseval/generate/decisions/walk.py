@@ -1,5 +1,5 @@
 """`walk`: the decisions of a query in SPNF, each a term, and their outcomes
-(docs/generate.md §3.1–§3.7). One walk over the SPNF, a summand visited once along
+(design/generate.md §3.1–§3.7). One walk over the SPNF, a summand visited once along
 its shortest path, lists every branch; for each it records where the run that
 measures coverage reads it (§4), and the recipe of its context, built only when the
 branch is proposed (§6.1), with the rows its outcome asks, which order it (§3.9)."""
@@ -1024,7 +1024,7 @@ def _decides(
 def _positions(f: Term, found: Sequence[Term], width: int) -> bool:
     """Whether the factor `f`, among a summand's factors `found`, is one side of a
     copy range `[lo ≤ c]·[c ≤ hi]` that gives one of the `width` variables around it
-    the positions of a row's copies (docs/uexpr.md §5.3): a device of the
+    the positions of a row's copies (design/uexpr.md §5.3): a device of the
     translation, not a decision of the query (§3.1)."""
     for i in range(width):
         found_range = copy_range(found, i)

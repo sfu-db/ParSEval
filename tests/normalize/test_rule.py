@@ -1,4 +1,4 @@
-"""Patterns and rules (docs/normalize.md §2)."""
+"""Patterns and rules (design/normalize.md §2)."""
 
 import pytest
 from examples import R
@@ -62,7 +62,7 @@ def test_sort_parameters_match_any_sort():
 
 
 def test_a_parameter_under_a_binder_of_a_pattern_is_rejected():
-    """A parameter stands outside the binders of `lhs` (docs/normalize.md §2.1)."""
+    """A parameter stands outside the binders of `lhs` (design/normalize.md §2.1)."""
     a = FVar("a", U)
     with pytest.raises(ValueError, match="under a binder"):
         Rule("escape", (a,), Sigma(Lam(SortParam("T"), a)), a)

@@ -1,4 +1,4 @@
-"""Unicode printer for IR terms (docs/uexpr.md §3), in the notation of docs/uexpr.md
+"""Unicode printer for IR terms (design/uexpr.md §3), in the notation of design/uexpr.md
 §4: on one line (`show`), or wrapped to a width (`pretty`)."""
 
 from __future__ import annotations
@@ -127,7 +127,7 @@ _CASTS: dict[type[Term], str] = {Cast: "CAST", TryCast: "TRY_CAST"}
 
 
 def show(term: Term) -> str:
-    """Render `term` in the notation of docs/uexpr.md, on one line."""
+    """Render `term` in the notation of design/uexpr.md, on one line."""
     return _render(_Printer({}).show(term, 0)[0], None)
 
 

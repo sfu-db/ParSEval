@@ -1,4 +1,4 @@
-"""`dialect`: what a SQL dialect decides at translation (docs/dialects.md §2): the
+"""`dialect`: what a SQL dialect decides at translation (design/dialects.md §2): the
 base `Dialect`, PostgreSQL's meaning (§5), whose methods a dialect overrides where its
 system reads SQL otherwise. parseval's dialects are one fixed table
 (`parseval.sql.dialects.dialect_of`); what sqlglot's dialect states, the translator
@@ -183,7 +183,7 @@ def reads(cls: type[exp.Expr]) -> frozenset[str]:
 
 class Dialect:
     """PostgreSQL's reading of SQL, and the methods a dialect overrides: each the one
-    place a rule of docs/dialects.md is applied. Stateless: one instance per sqlglot
+    place a rule of design/dialects.md is applied. Stateless: one instance per sqlglot
     dialect read."""
 
     # The sqlglot dialect class a subclass reads; its key in the table of dialects.
@@ -202,7 +202,7 @@ class Dialect:
     # dividing integers as integers (§2, §6.5).
     exact_division: ClassVar[bool] = False
     # Whether a scalar subquery over several rows yields its first row, as SQLite's
-    # does, rather than failing (§2; docs/uexpr.md §5.4).
+    # does, rather than failing (§2; design/uexpr.md §5.4).
     scalar_first_row: ClassVar[bool] = False
     # Whether a value of another sort where an integer is required, as `ROUND`'s
     # digits, is read as the dialect's `CAST(… AS INTEGER)` reads it, as SQLite's and
@@ -236,7 +236,7 @@ class Dialect:
     ) -> exp.Expr | None:
         """The dialect's own SQL for `term`, of a class whose meaning the printer's
         rule does not state in it, its operands printed by `operand`; None where the
-        rule holds (docs/coverage.md §3.3)."""
+        rule holds (design/coverage.md §3.3)."""
         return None
 
     def resolve(self, statement: exp.Expr, schema: MappingSchema) -> exp.Expr:
@@ -245,7 +245,7 @@ class Dialect:
         return statement
 
     def numeral_sort(self, text: str) -> ScalarSort:
-        """The sort of a numeral (docs/uexpr.md §9): `Int` for digits, `Decimal(p, s)`
+        """The sort of a numeral (design/uexpr.md §9): `Int` for digits, `Decimal(p, s)`
         with the precision and scale it is written with for a decimal fraction, `Float`
         for one with an exponent."""
         if _INTEGER.fullmatch(text):

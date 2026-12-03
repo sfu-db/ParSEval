@@ -1,4 +1,4 @@
-"""The stages of a SELECT with aggregates or window functions (docs/uexpr.md §9): the
+"""The stages of a SELECT with aggregates or window functions (design/uexpr.md §9): the
 FROM/WHERE stage `F`, the groups `G`, and the window functions over their rows; and
 the term helpers the query translator shares with them.
 
@@ -92,8 +92,8 @@ def _move(term: Term, row: FVar, target: Term) -> Term:
 @dataclass(frozen=True)
 class Rows:
     """How a term ranges over the rows `y` of a bag: each row with its multiplicity
-    `P(y)`, or each of its copies `c` when positions matter (docs/uexpr.md §5.3).
-    `‖P(y)‖` generates `y` in the second case (docs/normalize.md §4.3)."""
+    `P(y)`, or each of its copies `c` when positions matter (design/uexpr.md §5.3).
+    `‖P(y)‖` generates `y` in the second case (design/normalize.md §4.3)."""
 
     generator: Term
     within: tuple[Term, ...]
@@ -188,7 +188,7 @@ class Interpreted(AggregateCall):
 
 @dataclass(frozen=True)
 class Uninterpreted(AggregateCall):
-    """Any other aggregate (docs/uexpr.md §5.9): a function of its `direct`
+    """Any other aggregate (design/uexpr.md §5.9): a function of its `direct`
     arguments and its bag; an ORDER BY inside the call adds its keys to the values
     and an `("order", …)` option per key."""
 
@@ -218,7 +218,7 @@ def closure(
     """The columns, by position, with one value wherever the columns `start` each have
     one: closed under the dependencies that hold in every row, a column equal to one
     of them or to a constant (`equalities`, `(i, None)`), and a column a set of them
-    determines (`determining`, for each column its determinants) (docs/uexpr.md
+    determines (`determining`, for each column its determinants) (design/uexpr.md
     §9)."""
     found = set(start) | {i for i, j in equalities if j is None}
     pairs = [(i, j) for i, j in equalities if j is not None]
@@ -238,7 +238,7 @@ def aggregate_call(
 ) -> AggregateCall:
     """An aggregate call, possibly with FILTER, DISTINCT, an ORDER BY inside, or
     WITHIN GROUP; its terms are translated by `expressions`, its values as the system
-    stores them where they are `stored` (docs/dialects.md §6.5)."""
+    stores them where they are `stored` (design/dialects.md §6.5)."""
     condition = None
     if isinstance(node, exp.Filter):
         condition = expressions.condition(node.expression.this)
@@ -377,7 +377,7 @@ class GroupingBits:
 
 @dataclass
 class Groups:
-    """The grouping of one SELECT (docs/uexpr.md §9). `stage` is its FROM/WHERE stage
+    """The grouping of one SELECT (design/uexpr.md §9). `stage` is its FROM/WHERE stage
     `F = λx. …`; expressions are first translated over the row `x`, then `regroup`
     rewrites them over the group row `g = (keys, other columns, group columns)`.
     A group column stands as a placeholder until then; calls with equal translated
@@ -387,7 +387,7 @@ class Groups:
     key (PostgreSQL uses only those), or the empty key of an item of at most one
     row; a column every row has equal to a grouped one, or to a constant
     (`equalities`), is grouped too. Any other column is a bare column, unsupported
-    (docs/uexpr.md §9)."""
+    (design/uexpr.md §9)."""
 
     stage: Lam
     row: FVar
@@ -439,7 +439,7 @@ class Groups:
     def _column(self, key: Term) -> int | None:
         """The column of `x` a grouping key equals in every row: the column itself,
         or the one `COALESCE(a, b)` reads where `b` equals `a` wherever `b` is not
-        NULL, as a USING column of an inner or outer join is (docs/uexpr.md §9)."""
+        NULL, as a USING column of an inner or outer join is (design/uexpr.md §9)."""
         match key:
             case Attr(row=row, index=index) if row == self.row:
                 return index
@@ -477,7 +477,7 @@ class Groups:
     def _shared(self, term: Term) -> Term:
         """The value of the column `term` every row of the stage shares, the group of
         the empty grouping set: `Scalar` of its distinct values, NULL without rows
-        (docs/uexpr.md §9)."""
+        (design/uexpr.md §9)."""
         t = fresh(TupleSort((scalar(term),)), "t")
         rows = product([App(self.stage, self.row), same(t, Tuple((term,)))])
         return Scalar(abstract(t, Squash(sigma([self.row], rows))))
@@ -679,7 +679,7 @@ class Over:
 
 @dataclass(frozen=True)
 class Window(ABC):
-    """A window function call (docs/uexpr.md §9): a scalar term over the current row
+    """A window function call (design/uexpr.md §9): a scalar term over the current row
     `w` of the window input `P`. Its terms are over the row of `F`, regrouped over
     the group row like any expression; `placeholder` stands for it until `build`,
     and calls equal but for it are the same."""
@@ -691,7 +691,7 @@ class Window(ABC):
 
     @property
     def positional(self) -> bool:
-        """Whether copies of one row get different values (docs/uexpr.md §5.3)."""
+        """Whether copies of one row get different values (design/uexpr.md §5.3)."""
         return True
 
     def map_terms(self, f: Move) -> Self:
@@ -818,7 +818,7 @@ class NtileWindow(Window):
 @dataclass(frozen=True)
 class OffsetWindow(Window):
     """`LAG(e, n)` / `LEAD(e, n)`: the `e` of the copy `shift` positions away in the
-    partition, NULL when there is none (docs/uexpr.md §5.4)."""
+    partition, NULL when there is none (design/uexpr.md §5.4)."""
 
     argument: Term
     shift: Bound
@@ -879,7 +879,7 @@ class FrameValueWindow(Window):
 
 @dataclass(frozen=True)
 class UninterpretedWindow(Window):
-    """Any other window function (docs/uexpr.md §5.9): a function of the bag of
+    """Any other window function (design/uexpr.md §5.9): a function of the bag of
     `(arguments, position)` over the partition's copies, and the current position."""
 
     name: str
@@ -904,7 +904,7 @@ class UninterpretedWindow(Window):
 class _Partition:
     """A window function's partition, seen from the current row `row` of `bag` (at
     copy `copy` when positions matter): the rows `y` it ranges over, and the tests and
-    counts the window functions are built from (docs/uexpr.md §5.3)."""
+    counts the window functions are built from (design/uexpr.md §5.3)."""
 
     window: Window
     bag: Lam

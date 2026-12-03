@@ -1,4 +1,4 @@
-"""`semiring.*`: flattening, units and `Nat` arithmetic (docs/normalize.md §3.2), and
+"""`semiring.*`: flattening, units and `Nat` arithmetic (design/normalize.md §3.2), and
 distributing `·` over `+` (§3.3)."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from parseval.normalize.rules.common import REST, one
 
 
 def _flatten(term: Term, facts: Facts) -> Iterator[Term]:
-    """`f(…, f(a, b), …)` → `f(…, a, b, …)` for `+`, `·`, `∧` and `∨` (docs/normalize.md
+    """`f(…, f(a, b), …)` → `f(…, a, b, …)` for `+`, `·`, `∧` and `∨` (design/normalize.md
     §3.2)."""
     if isinstance(term, (UAdd, UMul, And3, Or3)) and any(
         type(arg) is type(term) for arg in term.args
@@ -23,7 +23,7 @@ def _flatten(term: Term, facts: Facts) -> Iterator[Term]:
 
 
 def _nat(term: Term, facts: Facts) -> Iterator[Term]:
-    """Two or more constants of a sum or product folded into one (docs/normalize.md
+    """Two or more constants of a sum or product folded into one (design/normalize.md
     §3.2)."""
     if not isinstance(term, (UAdd, UMul)):
         return
@@ -37,7 +37,7 @@ def _nat(term: Term, facts: Facts) -> Iterator[Term]:
 
 def _distribute(term: Term, facts: Facts) -> Iterator[Term]:
     """`a·(b + c)` → `a·b + a·c` for a sum that holds a bag (a UNION ALL, a ROLLUP, a
-    LEFT JOIN), not for a sum of conditions (docs/normalize.md §3.3)."""
+    LEFT JOIN), not for a sum of conditions (design/normalize.md §3.3)."""
     if not isinstance(term, UMul):
         return
     for i, arg in enumerate(term.args):

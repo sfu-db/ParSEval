@@ -1,5 +1,5 @@
 """`generate`'s encoding gives the operators the proving policy leaves unknown their
-meaning (docs/generate.md §7.5): each term below, encoded through the solver, has the
+meaning (design/generate.md §7.5): each term below, encoded through the solver, has the
 value `eval.py` computes, text written by fields compared and matched by its
 characters; an operator it does not state is refused, for the machine to
 concretize; and an order between floats, read back as doubles, still holds."""
@@ -237,7 +237,7 @@ def test_generate_states_what_proving_leaves_unknown(fact: Term) -> None:
     """Facts that hold only by the operators' meanings hold in `generate`'s encoding,
     and the proving policy, which leaves those operators uninterpreted, does not prove
     them: a division by zero is its sort's default, as `generate`'s parameters
-    evaluate it (docs/generate.md §7.5)."""
+    evaluate it (design/generate.md §7.5)."""
     for generating, answer in ((True, Valid), (False, Invalid)):
         solver = Z3Adapter()
         encoder = (
@@ -281,7 +281,7 @@ def test_a_cast_to_text_against_text_no_value_has_is_unsatisfiable() -> None:
 def test_a_text_read_as_a_moment_is_written_by_a_moments_fields() -> None:
     """`FORMAT('%Y', READ_MOMENT(x)) ≡ '2020'` for a text `x`: the solver chooses the
     text a moment of 2020 writes, which the evaluator reads back as that moment; the
-    encoding leaves out the other texts SQLite reads (docs/generate.md §7.5)."""
+    encoding leaves out the other texts SQLite reads (design/generate.md §7.5)."""
     x = BVar(0, STRING)
     fact = NullSafeEQ(Format(ReadMoment(x), "%Y"), Const("2020", STRING))
     solver = Z3Adapter()

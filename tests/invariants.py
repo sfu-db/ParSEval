@@ -1,5 +1,5 @@
 """The invariants of the terms the strategy produces
-(docs/normalize.md §5): what the chase, the keys and canonical summands rely on.
+(design/normalize.md §5): what the chase, the keys and canonical summands rely on.
 The soundness tests assert them after every step, so a rule that breaks one fails
 a test instead of making another component loop."""
 

@@ -1,4 +1,4 @@
-"""String functions with meanings (docs/uexpr.md §4.2, §5.10): `LIKE`, `SUBSTR`, the
+"""String functions with meanings (design/uexpr.md §4.2, §5.10): `LIKE`, `SUBSTR`, the
 formatting of a date or moment, and the reading of text as a number or a moment, and
 their values, which the evaluator and `generate`'s CSP share."""
 
@@ -49,7 +49,7 @@ class Like(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class Substr(Term):
     """The characters of `arg` from position `start` (from `1`), `length` of them, or
-    the rest without a `length` (docs/uexpr.md §5.10)."""
+    the rest without a `length` (design/uexpr.md §5.10)."""
 
     arg: Term
     start: Term
@@ -91,7 +91,7 @@ class Format(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class NumericPrefix(Term):
     """The number the longest prefix of the string `arg` that is a numeral of `sort`,
-    `Int` or `Float`, spells; `0` when none is (docs/uexpr.md §5.10)."""
+    `Int` or `Float`, spells; `0` when none is (design/uexpr.md §5.10)."""
 
     arg: Term
     sort: IntSort | FloatSort
@@ -107,7 +107,7 @@ class NumericPrefix(Term):
 @dataclass(frozen=True, slots=True, eq=False)
 class ReadMoment(Term):
     """The moment the string `arg` denotes as SQLite reads a time value, NULL when it
-    denotes none (docs/uexpr.md §5.10)."""
+    denotes none (design/uexpr.md §5.10)."""
 
     arg: Term
 
@@ -135,7 +135,7 @@ def format_problem(text: str) -> str | None:
 
 
 def like(text: str, pattern: str, fold: bool) -> bool:
-    """Whether `text` matches `pattern` (docs/uexpr.md §5.10)."""
+    """Whether `text` matches `pattern` (design/uexpr.md §5.10)."""
     return _compiled(pattern, fold).fullmatch(text) is not None
 
 
@@ -146,7 +146,7 @@ def _compiled(pattern: str, fold: bool) -> re.Pattern[str]:
 
 
 def substr(text: str, start: int, length: int | None) -> str:
-    """SQLite's `substr`, step by step as its `substrFunc` (docs/uexpr.md §5.10):
+    """SQLite's `substr`, step by step as its `substrFunc` (design/uexpr.md §5.10):
     positions from `1`; a start of `0` spends one character of the length; a
     negative start counts from the end; a negative length takes the characters
     before `start`; no `length` takes the rest."""
@@ -209,7 +209,7 @@ def directives(text: str) -> list[str]:
     return [d for d in _DIRECTIVE.findall(text) if d != "%"]
 
 
-# ---- text read as a number (docs/uexpr.md §5.10) ----------------------------------
+# ---- text read as a number (design/uexpr.md §5.10) ----------------------------------
 
 # SQLite's spaces (`sqlite3Isspace`) and digits, not Unicode's.
 _SPACE = r"[ \t\n\v\f\r]*"
@@ -242,7 +242,7 @@ def numeric_prefix(text: str, integer: bool) -> int | float:
     return 0.0 if found is None else float(found)
 
 
-# ---- text read as a moment (docs/uexpr.md §5.10) ----------------------------------
+# ---- text read as a moment (design/uexpr.md §5.10) ----------------------------------
 
 _DATE = re.compile(r"(-?)([0-9]{4})-([0-9]{2})-([0-9]{2})")
 _CLOCK = re.compile(r"([0-9]{2}):([0-9]{2})(?::([0-9]{2})(?:\.([0-9]+))?)?")
@@ -274,7 +274,7 @@ class _TimeValue:
 
 
 def read_moment(text: str) -> datetime | None:
-    """The moment `text` denotes as SQLite reads a time value (docs/uexpr.md §5.10);
+    """The moment `text` denotes as SQLite reads a time value (design/uexpr.md §5.10);
     None when it denotes none. Defined where `moment_problem` finds no problem; the
     texts of `CURRENT` are the caller's, the statement's moment."""
     found = _time_value(text)

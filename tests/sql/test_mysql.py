@@ -1,4 +1,4 @@
-"""MySQL's meanings (docs/dialects.md §6, §7): each expression, evaluated by the
+"""MySQL's meanings (design/dialects.md §6, §7): each expression, evaluated by the
 reference evaluator, gives the value MySQL documents for it and, where a server is
 reachable (`PARSEVAL_MYSQL`), the value MySQL itself returns; queries over seeded
 databases give the rows MySQL returns on them. Booleans are integers, text read as a
@@ -183,7 +183,7 @@ def _ours(sql: str, database: Database) -> Counter[tuple[Value, ...]]:
 
 
 def _mysql(sql: str, database: Database) -> Counter[tuple[object, ...]]:
-    """`sql`'s rows in MySQL on `database` (docs/api.md §5)."""
+    """`sql`'s rows in MySQL on `database` (design/api.md §5)."""
     assert URL is not None
     with DatabaseManager(URL, DDL, SCHEMA) as system:
         (rows,) = system.run(database, (sql,))
@@ -217,7 +217,7 @@ def _functions(term: Term) -> set[str]:
 
 
 def test_a_string_function_of_a_decimal_is_any_other_function() -> None:
-    """A decimal's text is not yet MySQL's (docs/dialects.md §6.9): a string function
+    """A decimal's text is not yet MySQL's (design/dialects.md §6.9): a string function
     of one is uninterpreted, not the base's built-in."""
     for sql in ("SELECT LOCATE('1', n / 2) FROM t", "SELECT CONCAT(s, n / 2) FROM t"):
         assert "concat" not in _functions(translate(sql, SCHEMA))

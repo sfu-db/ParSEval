@@ -1,7 +1,7 @@
 """The LeetCode set in `example/mysql`: for each of 53 problems, pairs of MySQL
 answers over the problem's schema (`leetcode.jsonlines`, one pair per line). The
 pairs carry no label: given MySQL's connection, `disprove` decides a counterexample
-by running both queries on it there (docs/api.md §5, docs/dialects.md §6).
+by running both queries on it there (design/api.md §5, design/dialects.md §6).
 
     uv run python scripts/leetcode.py disprove [--limit 0] [--workers 4]
         [--seconds 30] [--shard K/N] [--connection "$PARSEVAL_MYSQL"]

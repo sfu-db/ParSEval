@@ -1,5 +1,5 @@
 """`joins`: the join edges of a summand and the contexts of their branches
-(docs/generate.md §3.4): a row of either side unmatched on one join atom, and a pair
+(design/generate.md §3.4): a row of either side unmatched on one join atom, and a pair
 on which it is UNKNOWN, each stated over the edge's two tables alone."""
 
 from __future__ import annotations

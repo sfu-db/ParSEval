@@ -1,4 +1,4 @@
-"""Facts: analyses, what positive factors show, and `establish` (docs/normalize.md
+"""Facts: analyses, what positive factors show, and `establish` (design/normalize.md
 §5)."""
 
 import math
@@ -161,7 +161,7 @@ def test_given_products_show_what_their_factors_show():
 def test_a_squash_shows_what_its_body_shows_of_the_variables_outside_it():
     """`‖[y.0 > 1]·S(y)‖` is positive only where `y.0 > 1`, so it shows `y.0` never
     NULL; under `‖Σ_z [z.0 > 1]·S(z)‖` some row `z` has `z.0 > 1`, which says
-    nothing of `y` (docs/normalize.md §5)."""
+    nothing of `y` (design/normalize.md §5)."""
     given = Squash(mul(Indicator(GT3(Attr(y, 0), ONE)), Rel(S, y)))
     assert FACTS.establish(NotNull(Attr(y, 0), (given,)))
     z = BVar(0, ROW_S)

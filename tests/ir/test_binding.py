@@ -1,4 +1,4 @@
-"""Locally nameless binding (docs/uexpr.md §3): fresh names, `shift`,
+"""Locally nameless binding (design/uexpr.md §3): fresh names, `shift`,
 `instantiate` and `abstract` on de Bruijn indices, free variables, and the scope
 checks."""
 

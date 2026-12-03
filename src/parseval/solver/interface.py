@@ -1,4 +1,4 @@
-"""`interface`: the interface an SMT solver's adapter implements (docs/generate.md §2): it
+"""`interface`: the interface an SMT solver's adapter implements (design/generate.md §2): it
 builds the solver's terms and checks whether hypotheses entail a goal. The encoding of
 conditions is written against it, so each solver is one adapter."""
 

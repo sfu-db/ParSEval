@@ -1,4 +1,4 @@
-"""The packages of `parseval` form layers (docs/refute.md §2): each imports only the
+"""The packages of `parseval` form layers (design/refute.md §2): each imports only the
 packages below it."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).parents[1] / "src" / "parseval"
 
-# What each top-level package or module of `parseval` may import (docs/refute.md §2).
+# What each top-level package or module of `parseval` may import (design/refute.md §2).
 BELOW: dict[str, frozenset[str]] = {
     "ir": frozenset(),
     "normalize": frozenset({"ir"}),
@@ -68,7 +68,7 @@ def test_a_module_imports_only_the_layers_below_its_own(path: Path) -> None:
 
 # The modules that may build or read `At`: the IR that defines and evaluates it, the
 # shared encoding that states it, and the concolic run and the core that build maps
-# of the database's rows (docs/uexpr.md §4.2, docs/generate.md §6.5).
+# of the database's rows (design/uexpr.md §4.2, design/generate.md §6.5).
 AT_READERS = frozenset(
     {
         "ir/terms/__init__.py",

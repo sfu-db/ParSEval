@@ -1,5 +1,5 @@
 """`ranking`: two queries as a pair is compared, without the final `ORDER BY`, `LIMIT`
-and `OFFSET` both end in (docs/uexpr.md §9, docs/api.md §3)."""
+and `OFFSET` both end in (design/uexpr.md §9, design/api.md §3)."""
 
 from __future__ import annotations
 
