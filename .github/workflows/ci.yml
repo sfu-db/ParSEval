@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash  # -eo pipefail: a script piped to tee still fails the step
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run ruff check src tests scripts
+      - run: uv run ruff format --check src tests scripts
+      - run: uv run mypy src scripts
+
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.0.40
+        env:
+          MYSQL_DATABASE: db
+          MYSQL_USER: mysql
+          MYSQL_PASSWORD: mysql
+          MYSQL_ROOT_PASSWORD: mysql
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pmysql"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      PARSEVAL_POSTGRES: postgresql://postgres:postgres@localhost:5432/postgres
+      PARSEVAL_MYSQL: mysql://mysql:mysql@127.0.0.1:3306/db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+      # Service containers take no server flags: drop ONLY_FULL_GROUP_BY as LeetCode's
+      # MySQL runs (docs/dialects.md §6).
+      - name: MySQL sql_mode
+        run: >-
+          mysql -h 127.0.0.1 -uroot -pmysql -e "SET GLOBAL sql_mode =
+          'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'"
+      # The interpreter's SQLite decides what tests/sql/test_sqlite.py compares with.
+      - name: Versions
+        run: uv run python -c "import sqlite3, sys; print(sys.version, 'SQLite', sqlite3.sqlite_version)"
+      - run: uv run pytest -m "not dataset" -n auto

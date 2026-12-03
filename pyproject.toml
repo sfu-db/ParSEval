@@ -1,0 +1,58 @@
+[project]
+name = "parseval"
+version = "0.1.0"
+description = "Disprove the equivalence of two SQL queries"
+readme = "README.md"
+authors = [
+    { name = "Chency87", email = "ccy9287@163.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "sqlglot>=30.30.0",
+    "z3-solver>=4.15",
+]
+
+[project.optional-dependencies]
+# A database system to check counterexamples in (docs/api.md §4); SQLite needs none.
+postgres = ["psycopg[binary]>=3.3.9"]
+mysql = ["pymysql>=1.2.4"]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "psycopg[binary]>=3.3.9",
+    "pymysql>=1.2.4",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.4",
+]
+
+[tool.pytest.ini_options]
+# The benchmarks' loaders and seeded databases, which tests share with the
+# measurement scripts.
+pythonpath = ["scripts"]
+markers = [
+    "dataset: translates a real dataset's queries in example/ (slow; deselect with -m 'not dataset')",
+]
+
+[tool.mypy]
+# As pytest's `pythonpath`: tests import the benchmarks' loaders from scripts/.
+mypy_path = "scripts"
+
+[[tool.mypy.overrides]]
+# Z3 ships no type stubs; only parseval/solver/z3.py imports it (docs/decide.md §6).
+module = ["z3", "z3.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Neither does PyMySQL, which parseval/db_manager.py imports for MySQL.
+module = ["pymysql", "pymysql.*"]
+ignore_missing_imports = true
+
+[tool.pyright]
+# As pytest's `pythonpath`: tests import the benchmarks' loaders from scripts/.
+extraPaths = ["scripts"]

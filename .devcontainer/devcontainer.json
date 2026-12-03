@@ -1,0 +1,28 @@
+{
+  "name": "subeq",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "initializeCommand": "sh -c 'printf \"USER_UID=%s\\nUSER_GID=%s\\n\" \"$(id -u)\" \"$(id -g)\" > .devcontainer/.env'",
+
+  "workspaceFolder": "/workspaces/subeq",
+  "postCreateCommand": "uv sync",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker"
+      ],
+      "settings": {
+
+        "python.defaultInterpreterPath": "/opt/venv/bin/python",
+
+        "python.terminal.activateEnvironment": false
+      }
+    }
+  },
+  "updateRemoteUserUID": false,
+  "remoteUser": "user"
+}

@@ -1,0 +1,154 @@
+name: disprove
+
+# `disprove` over one dataset, called by bird.yml, leetcode.yml and postgres.yml: the
+# pairs split into shards run side by side, each counterexample judged in the system the
+# queries were written for, then the count of each verdict over all shards
+# (scripts/benchmark.py).
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        description: "the script in scripts/ that gives the pairs: bird, leetcode or postgres"
+        type: string
+        required: true
+      connection:
+        description: "the URL of the system that judges each counterexample"
+        type: string
+        required: true
+      server:
+        description: "the server to start for the connection: mysql, postgres, or none"
+        type: string
+        default: none
+      shards:
+        type: number
+        required: true
+      limit:
+        description: "pairs, evenly spread; 0 all"
+        type: number
+        default: 0
+      seconds:
+        description: "the time limit of one pair"
+        type: number
+        default: 30
+
+defaults:
+  run:
+    shell: bash  # -eo pipefail: a script piped to tee still fails the step
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - id: shards
+        run: echo "shards=$(jq -c -n '[range(${{ inputs.shards }})]')" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      OUT: results/${{ inputs.dataset }}-${{ matrix.shard }}
+    steps:
+      # Every check loads a database by DDL, so DDL dominates MySQL's share of the run.
+      # A service container takes no server options; this one keeps its data in memory,
+      # does not sync to disk, and drops ONLY_FULL_GROUP_BY as LeetCode's MySQL does.
+      - name: Start MySQL
+        if: inputs.server == 'mysql'
+        run: >-
+          docker run -d --name mysql -p 3306:3306
+          --tmpfs /var/lib/mysql:rw,size=4g
+          -e MYSQL_ROOT_PASSWORD=mysql -e MYSQL_DATABASE=db
+          mysql:8.0.40
+          --disable-log-bin
+          --innodb-flush-log-at-trx-commit=0
+          --innodb-doublewrite=OFF
+          --innodb-buffer-pool-size=1G
+          --skip-name-resolve
+          --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+      # The same for PostgreSQL: its data in memory, nothing synced to disk.
+      - name: Start PostgreSQL
+        if: inputs.server == 'postgres'
+        run: >-
+          docker run -d --name postgres -p 5432:5432
+          --tmpfs /var/lib/postgresql/data:rw,size=4g
+          -e POSTGRES_PASSWORD=postgres
+          postgres:14
+          -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      # The image's first-run server listens on no TCP port, so a ping over TCP answers
+      # only once the real server is up.
+      - name: Wait for MySQL
+        if: inputs.server == 'mysql'
+        run: |
+          for _ in $(seq 90); do
+            docker exec mysql mysqladmin ping -h 127.0.0.1 -uroot -pmysql --silent && exit 0
+            sleep 2
+          done
+          docker logs mysql
+          exit 1
+      - name: Wait for PostgreSQL
+        if: inputs.server == 'postgres'
+        run: |
+          for _ in $(seq 90); do
+            docker exec postgres pg_isready -h 127.0.0.1 -U postgres && exit 0
+            sleep 2
+          done
+          docker logs postgres
+          exit 1
+      # One worker per vCPU: generation is CPU-bound and the time limit is wall-clock,
+      # so more workers than cores turn slow pairs into timeouts. A pair whose run
+      # raises prints its traceback to the stderr log.
+      - name: disprove over shard ${{ matrix.shard }} of ${{ inputs.shards }}
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: >-
+          mkdir -p results && uv run python scripts/${{ inputs.dataset }}.py disprove
+          --workers "$(nproc)" --seconds ${{ inputs.seconds }} --limit ${{ inputs.limit }}
+          --shard "${{ matrix.shard }}/${{ inputs.shards }}" --out "$OUT.jsonl"
+          --connection "${{ inputs.connection }}" 2> "$OUT.stderr.log"
+      - name: Report the shard
+        if: always()
+        run: |
+          echo "## ${{ inputs.dataset }}, shard ${{ matrix.shard }} of ${{ inputs.shards }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$OUT.summary.md" ]; then
+            cat "$OUT.summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No summary: the run stopped before every pair ended." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.dataset }}-${{ matrix.shard }}
+          path: results/
+          retention-days: 30
+
+  summary:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ inputs.dataset }}-*
+          path: results/
+          merge-multiple: true
+      # Counts the records every shard wrote, also those of a shard stopped early.
+      - name: Count the verdicts of all shards
+        run: >-
+          uv run python scripts/${{ inputs.dataset }}.py summary
+          results/${{ inputs.dataset }}-*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"

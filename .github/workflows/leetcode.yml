@@ -1,0 +1,30 @@
+name: LeetCode
+
+# `disprove` over the LeetCode set (MySQL), 21,955 pairs of answers to 53 problems, each
+# counterexample judged by MySQL 8.0 (scripts/leetcode.py): the count of each verdict,
+# and the seconds a pair takes.
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        type: number
+        default: 16
+      limit:
+        description: "pairs, evenly spread; 0 all"
+        type: number
+        default: 0
+      seconds:
+        description: "the time limit of one pair"
+        type: number
+        default: 30
+
+jobs:
+  disprove:
+    uses: ./.github/workflows/disprove.yml
+    with:
+      dataset: leetcode
+      connection: "mysql://root:mysql@127.0.0.1:3306/db"
+      server: mysql
+      shards: ${{ inputs.shards }}
+      limit: ${{ inputs.limit }}
+      seconds: ${{ inputs.seconds }}

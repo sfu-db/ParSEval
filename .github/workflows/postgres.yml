@@ -1,0 +1,31 @@
+name: PostgreSQL set
+
+# `disprove` over the PostgreSQL set: queries of TPC-H, TPC-DS, DSB, the Join Order
+# Benchmark and Stack Overflow, each against an LLM's rewrite of it, each counterexample
+# judged by PostgreSQL 14 (scripts/postgres.py): the count of each verdict, and the
+# seconds a pair takes.
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        type: number
+        default: 4
+      limit:
+        description: "pairs, evenly spread; 0 all"
+        type: number
+        default: 0
+      seconds:
+        description: "the time limit of one pair"
+        type: number
+        default: 30
+
+jobs:
+  disprove:
+    uses: ./.github/workflows/disprove.yml
+    with:
+      dataset: postgres
+      connection: "postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+      server: postgres
+      shards: ${{ inputs.shards }}
+      limit: ${{ inputs.limit }}
+      seconds: ${{ inputs.seconds }}

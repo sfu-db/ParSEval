@@ -1,0 +1,29 @@
+name: BIRD
+
+# `disprove` over BIRD dev (SQLite), each gold query against DAIL-SQL's, each
+# counterexample judged by SQLite (scripts/bird.py): the count of each verdict, and the
+# seconds a pair takes.
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        type: number
+        default: 4
+      limit:
+        description: "pairs, evenly spread; 0 all"
+        type: number
+        default: 0
+      seconds:
+        description: "the time limit of one pair"
+        type: number
+        default: 30
+
+jobs:
+  disprove:
+    uses: ./.github/workflows/disprove.yml
+    with:
+      dataset: bird
+      connection: "sqlite://"
+      shards: ${{ inputs.shards }}
+      limit: ${{ inputs.limit }}
+      seconds: ${{ inputs.seconds }}
