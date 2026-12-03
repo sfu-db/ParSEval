@@ -1,77 +1,43 @@
-name: Release to GitHub
+name: Release
 
+# A GitHub release on each push to parseval-main that raises the version: the version
+# in pyproject.toml, tagged v<version> on the commit, with the built wheel and sdist
+# attached. A push whose version is already tagged releases nothing.
 run-name: Release ${{ github.ref_name }}
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
+    branches: [parseval-main]
 
 permissions:
   contents: write
 
 jobs:
-  tag-and-release:
-    name: Tag and Release
+  release:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Get version from pyproject.toml
+      - name: Version
         id: version
-        # If triggered by a manual tag, we skip reading pyproject.toml
-        if: startsWith(github.ref, 'refs/heads/')
-        run: echo "version=$(grep -m1 'version' pyproject.toml | cut -d'"' -f2)" >> $GITHUB_OUTPUT
-
-      - name: Determine Tag
-        id: tag_check
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            # If triggered by a manual tag push, use that tag
-            echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-            echo "should_release=true" >> $GITHUB_OUTPUT
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released." >> "$GITHUB_STEP_SUMMARY"
+            echo "new=false" >> "$GITHUB_OUTPUT"
           else
-            # If triggered by a push to main, create the tag
-            TAG="v${{ steps.version.outputs.version }}"
-            if ! git rev-parse "$TAG" >/dev/null 2>&1; then
-              git tag "$TAG"
-              git push origin "$TAG"
-              echo "tag=$TAG" >> $GITHUB_OUTPUT
-              echo "should_release=true" >> $GITHUB_OUTPUT
-            else
-              echo "Tag $TAG already exists. Skipping release."
-              echo "should_release=false" >> $GITHUB_OUTPUT
-            fi
+            echo "new=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Install uv
-        if: steps.tag_check.outputs.should_release == 'true'
-        uses: astral-sh/setup-uv@v6
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v6
+        if: steps.version.outputs.new == 'true'
+      - run: uv build
+        if: steps.version.outputs.new == 'true'
+      - uses: softprops/action-gh-release@v2
+        if: steps.version.outputs.new == 'true'
         with:
-          enable-cache: true
-
-      - name: Setup Python
-        if: steps.tag_check.outputs.should_release == 'true'
-        run: uv python install 3.11
-
-      - name: Install dependencies
-        if: steps.tag_check.outputs.should_release == 'true'
-        run: uv sync --all-extras --dev
-
-      - name: Build package
-        if: steps.tag_check.outputs.should_release == 'true'
-        run: uv build
-
-      - name: Create GitHub Release
-        if: steps.tag_check.outputs.should_release == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag_check.outputs.tag }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: dist/*
           generate_release_notes: true
