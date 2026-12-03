@@ -681,7 +681,7 @@ and once, under `LIMIT 3 OFFSET 2`.
 <g style="fill: none; stroke: var(--md-default-fg-color--light)">
 <rect x="20" y="34" width="70" height="44" rx="4"/><rect x="100" y="34" width="70" height="44" rx="4"/><rect x="420" y="34" width="70" height="44" rx="4"/><rect x="500" y="34" width="70" height="44" rx="4"/>
 </g>
-<g style="fill: var(--md-primary-fg-color); fill-opacity: 0.2; stroke: var(--md-primary-fg-color); stroke-width: 2">
+<g style="fill: var(--md-typeset-a-color); fill-opacity: 0.2; stroke: var(--md-typeset-a-color); stroke-width: 2">
 <rect x="180" y="34" width="70" height="44" rx="4"/><rect x="260" y="34" width="70" height="44" rx="4"/><rect x="340" y="34" width="70" height="44" rx="4"/>
 </g>
 <g style="fill: var(--md-default-fg-color); font-size: 16px" text-anchor="middle">
@@ -696,10 +696,10 @@ and once, under `LIMIT 3 OFFSET 2`.
 <g style="fill: none; stroke: var(--md-default-fg-color); stroke-width: 1.5">
 <path d="M20 128 v8 h150 v-8"/><path d="M420 128 v8 h150 v-8"/>
 </g>
-<path d="M180 128 v8 h230 v-8" style="fill: none; stroke: var(--md-primary-fg-color); stroke-width: 2"/>
+<path d="M180 128 v8 h230 v-8" style="fill: none; stroke: var(--md-typeset-a-color); stroke-width: 2"/>
 <g text-anchor="middle">
 <text x="95" y="154" style="fill: var(--md-default-fg-color)">OFFSET 2: skipped</text>
-<text x="295" y="154" style="fill: var(--md-primary-fg-color); font-weight: bold">LIMIT 3: returned</text>
+<text x="295" y="154" style="fill: var(--md-typeset-a-color); font-weight: bold">LIMIT 3: returned</text>
 <text x="495" y="154" style="fill: var(--md-default-fg-color)">hidden</text>
 </g>
 <text x="295" y="186" text-anchor="middle" style="fill: var(--md-default-fg-color)">win(a) = 0   win(b) = 1   win(c) = 2   win(d) = 0</text>

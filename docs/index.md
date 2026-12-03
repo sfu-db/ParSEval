@@ -1,4 +1,4 @@
-# ParSEval
+# ![ParSEval](assets/wordmark-light.svg#only-light){ width="240" } ![ParSEval](assets/wordmark-dark.svg#only-dark){ width="240" }
 
 ParSEval generates minimal test database instances that exercise all execution
 branches of a SQL query's logical plan. It uses branch-coverage-driven symbolic

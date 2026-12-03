@@ -1,0 +1,15 @@
+/* ParSEval's colors: the navy of DataPrep's "data", from the same SFU database group. */
+:root {
+  --md-primary-fg-color: #25408f;
+  --md-primary-fg-color--light: #4a63b0;
+  --md-primary-fg-color--dark: #1b3070;
+  --md-accent-fg-color: #3a5bc7;
+  --md-accent-fg-color--transparent: rgba(58, 91, 199, 0.1);
+}
+
+/* On the dark scheme the navy is too dark for text, so links use a light tint of it. */
+[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #9db0ee;
+  --md-accent-fg-color: #b4c3f3;
+  --md-accent-fg-color--transparent: rgba(180, 195, 243, 0.1);
+}
